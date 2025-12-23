@@ -1,0 +1,416 @@
+/**
+ * 画布初始化与管理
+ * @description 封装 AntV X6 v3 画布的初始化、插件注册和生命周期管理
+ * @version 3.1.3 - X6 v3 版本，插件从主包统一导入
+ */
+import { ref, onMounted, onUnmounted, type Ref } from 'vue';
+import {
+  Graph,
+  Selection,
+  Snapline,
+  Keyboard,
+  Clipboard,
+  History,
+  Scroller,
+  MiniMap,
+  Export,
+  Dnd
+} from '@antv/x6';
+import {
+  graphConfig,
+  gridConfig,
+  backgroundConfig,
+  mousewheelConfig,
+  connectingConfig,
+  highlightingConfig,
+  embeddingConfig,
+  defaultEdgeStyle,
+  minimapConfig,
+  dndConfig
+} from '../config/graphConfig';
+import { registerShortcuts } from '../config/shortcutConfig';
+import { registerCustomNodes } from '../nodes';
+
+/**
+ * 节点注册标记
+ * @description 确保自定义节点只注册一次，避免重复注册警告
+ */
+let nodesRegistered = false;
+
+/**
+ * 画布管理 Composable
+ * @param containerId - 画布容器 DOM ID
+ * @param minimapContainerId - 小地图容器 DOM ID（可选）
+ */
+export function useGraph(containerId: string, minimapContainerId?: string) {
+  /** 画布实例 */
+  const graph = ref<Graph | null>(null) as Ref<Graph | null>;
+  /** Dnd 拖拽实例 */
+  const dnd = ref<Dnd | null>(null) as Ref<Dnd | null>;
+  /** 画布是否就绪 */
+  const isReady = ref(false);
+
+  /**
+   * 初始化画布
+   * @description 创建 Graph 实例并注册所有插件
+   */
+  const initGraph = () => {
+    const container = document.getElementById(containerId);
+    if (!container) {
+      console.error(`[useGraph] Container #${containerId} not found`);
+      return;
+    }
+
+    // 注册自定义节点（仅首次调用时注册）
+    if (!nodesRegistered) {
+      registerCustomNodes();
+      nodesRegistered = true;
+    }
+
+    // 创建画布实例
+    graph.value = new Graph({
+      container,
+      ...graphConfig,
+      width: container.offsetWidth,
+      height: container.offsetHeight,
+      autoResize: true,
+      grid: gridConfig,
+      background: backgroundConfig,
+      mousewheel: mousewheelConfig,
+      connecting: {
+        ...connectingConfig,
+        // 创建连线时的默认样式
+        createEdge() {
+          return graph.value!.createEdge({
+            shape: 'edge',
+            attrs: defaultEdgeStyle.attrs,
+            router: defaultEdgeStyle.router,
+            connector: defaultEdgeStyle.connector,
+            zIndex: 0
+          });
+        },
+        // 连线校验：禁止自连接
+        validateConnection({ sourceCell, targetCell }) {
+          return sourceCell !== targetCell;
+        }
+      },
+      highlighting: highlightingConfig,
+      embedding: {
+        ...embeddingConfig,
+        // 泳道嵌入逻辑：节点完全在泳道内时才嵌入
+        findParent({ node }) {
+          const bbox = node.getBBox();
+          return this.getNodes().filter(n => {
+            if (n.shape === 'sop-swimlane') {
+              const targetBBox = n.getBBox();
+              return targetBBox.containsRect(bbox);
+            }
+            return false;
+          });
+        }
+      }
+    });
+
+    // 注册插件
+    registerPlugins();
+
+    // 初始化 Dnd 拖拽
+    initDnd();
+
+    // 注册快捷键
+    registerShortcuts(graph.value);
+
+    isReady.value = true;
+  };
+
+  /**
+   * 注册 X6 插件
+   * @description X6 v3 所有插件从主包导入，使用 graph.use() 注册
+   */
+  const registerPlugins = () => {
+    if (!graph.value) return;
+
+    // 框选插件
+    graph.value.use(
+      new Selection({
+        enabled: true,
+        multiple: true,
+        rubberband: true,
+        movable: true,
+        showNodeSelectionBox: true,
+        showEdgeSelectionBox: true,
+        // 框选使用 Shift 键触发，避免与 Scroller 冲突
+        modifiers: 'shift'
+      })
+    );
+
+    // 对齐线插件
+    graph.value.use(
+      new Snapline({
+        enabled: true
+      })
+    );
+
+    // 快捷键插件
+    graph.value.use(
+      new Keyboard({
+        enabled: true,
+        global: true
+      })
+    );
+
+    // 复制粘贴插件
+    graph.value.use(
+      new Clipboard({
+        enabled: true
+      })
+    );
+
+    // 历史记录插件（撤销/重做）
+    graph.value.use(
+      new History({
+        enabled: true,
+        stackSize: 50
+      })
+    );
+
+    // 滚动画布插件（启用后自动禁用 panning）
+    graph.value.use(
+      new Scroller({
+        enabled: true,
+        pannable: true,
+        pageVisible: false,
+        pageBreak: false
+      })
+    );
+
+    // 导出插件
+    graph.value.use(new Export());
+
+    // 小地图插件（如果提供了容器）
+    if (minimapContainerId) {
+      const minimapContainer = document.getElementById(minimapContainerId);
+      if (minimapContainer) {
+        graph.value.use(
+          new MiniMap({
+            container: minimapContainer,
+            ...minimapConfig
+          })
+        );
+      }
+    }
+  };
+
+  /**
+   * 初始化 Dnd 拖拽
+   * @description 用于从元素面板拖拽节点到画布
+   */
+  const initDnd = () => {
+    if (!graph.value) return;
+
+    dnd.value = new Dnd({
+      target: graph.value,
+      ...dndConfig,
+      // 拖拽节点样式
+      getDragNode: (node) => node.clone({ keepId: true }),
+      // 放置节点样式
+      getDropNode: (node) => node.clone({ keepId: true })
+    });
+  };
+
+  /**
+   * 开始拖拽节点
+   * @param e - 鼠标事件
+   * @param nodeConfig - 节点配置
+   */
+  const startDrag = (e: MouseEvent, nodeConfig: {
+    shape: string;
+    width: number;
+    height: number;
+    label?: string;
+    data?: Record<string, any>;
+  }) => {
+    if (!graph.value || !dnd.value) return;
+
+    const node = graph.value.createNode({
+      shape: nodeConfig.shape,
+      width: nodeConfig.width,
+      height: nodeConfig.height,
+      label: nodeConfig.label,
+      data: nodeConfig.data
+    });
+
+    dnd.value.start(node, e);
+  };
+
+  /**
+   * 销毁画布
+   * @description 释放画布资源
+   */
+  const disposeGraph = () => {
+    if (graph.value) {
+      graph.value.dispose();
+      graph.value = null;
+      dnd.value = null;
+      isReady.value = false;
+    }
+  };
+
+  // ==================== 缩放操作 ====================
+
+  /** 放大 */
+  const zoomIn = () => graph.value?.zoom(0.1);
+
+  /** 缩小 */
+  const zoomOut = () => graph.value?.zoom(-0.1);
+
+  /** 缩放到指定比例 */
+  const zoomTo = (scale: number) => graph.value?.zoomTo(scale);
+
+  /** 适应画布 */
+  const zoomToFit = () => graph.value?.zoomToFit({ padding: 20 });
+
+  /** 获取当前缩放比例 */
+  const getZoom = () => graph.value?.zoom() ?? 1;
+
+  // ==================== 历史操作 ====================
+
+  /** 撤销 */
+  const undo = () => graph.value?.undo();
+
+  /** 重做 */
+  const redo = () => graph.value?.redo();
+
+  /** 是否可撤销 */
+  const canUndo = () => graph.value?.canUndo() ?? false;
+
+  /** 是否可重做 */
+  const canRedo = () => graph.value?.canRedo() ?? false;
+
+  // ==================== 选择操作 ====================
+
+  /** 获取选中的元素 */
+  const getSelectedCells = () => graph.value?.getSelectedCells() ?? [];
+
+  /** 清空选择 */
+  const cleanSelection = () => graph.value?.cleanSelection();
+
+  /** 全选节点 */
+  const selectAll = () => {
+    const nodes = graph.value?.getNodes() ?? [];
+    if (nodes.length) graph.value?.select(nodes);
+  };
+
+  // ==================== 编辑操作 ====================
+
+  /** 复制选中元素 */
+  const copy = () => {
+    const cells = getSelectedCells();
+    if (cells.length) graph.value?.copy(cells);
+  };
+
+  /** 粘贴 */
+  const paste = () => {
+    if (!graph.value?.isClipboardEmpty()) {
+      const cells = graph.value?.paste({ offset: 32 });
+      cleanSelection();
+      if (cells) graph.value?.select(cells);
+    }
+  };
+
+  /** 删除选中元素 */
+  const deleteSelected = () => {
+    const cells = getSelectedCells();
+    if (cells.length) graph.value?.removeCells(cells);
+  };
+
+  // ==================== 视图操作 ====================
+
+  /** 显示网格 */
+  const showGrid = () => graph.value?.showGrid();
+
+  /** 隐藏网格 */
+  const hideGrid = () => graph.value?.hideGrid();
+
+  /** 居中显示内容 */
+  const centerContent = () => graph.value?.centerContent();
+
+  /** 居中显示指定元素 */
+  const centerCell = (cell: any) => graph.value?.centerCell(cell);
+
+  // ==================== 导出操作 ====================
+
+  /**
+   * 导出为 PNG
+   * @param fileName - 文件名（不含扩展名）
+   */
+  const exportPNG = (fileName = 'flow') => {
+    graph.value?.exportPNG(fileName, {
+      backgroundColor: '#fff',
+      padding: 20
+    });
+  };
+
+  /**
+   * 导出为 SVG
+   * @param fileName - 文件名（不含扩展名）
+   */
+  const exportSVG = (fileName = 'flow') => {
+    graph.value?.exportSVG(fileName);
+  };
+
+  /**
+   * 导出为 JSON
+   * @returns 画布 JSON 数据
+   */
+  const exportJSON = () => {
+    return graph.value?.toJSON();
+  };
+
+  // ==================== 生命周期 ====================
+
+  onMounted(() => {
+    initGraph();
+  });
+
+  onUnmounted(() => {
+    disposeGraph();
+  });
+
+  return {
+    graph,
+    dnd,
+    isReady,
+    initGraph,
+    disposeGraph,
+    startDrag,
+    // 缩放
+    zoomIn,
+    zoomOut,
+    zoomTo,
+    zoomToFit,
+    getZoom,
+    // 历史
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    // 选择
+    getSelectedCells,
+    cleanSelection,
+    selectAll,
+    // 编辑
+    copy,
+    paste,
+    deleteSelected,
+    // 视图
+    showGrid,
+    hideGrid,
+    centerContent,
+    centerCell,
+    // 导出
+    exportPNG,
+    exportSVG,
+    exportJSON
+  };
+}
