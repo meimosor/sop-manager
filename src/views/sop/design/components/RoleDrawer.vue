@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import {
+  NButton,
+  NColorPicker,
   NDrawer,
   NDrawerContent,
   NForm,
   NFormItem,
-  NInput,
-  NSelect,
-  NColorPicker,
-  NInputNumber,
-  NButton,
-  NSpace,
+  NGi,
   NGrid,
-  NGi
+  NInput,
+  NInputNumber,
+  NSelect,
+  NSpace
 } from 'naive-ui';
 import type { FormInst, FormRules, SelectOption } from 'naive-ui';
 
@@ -22,7 +22,7 @@ defineOptions({
 
 interface Props {
   /** 是否显示 */
-  show: boolean;
+  show?: boolean;
   /** 角色数据 */
   role?: Api.Sop.ProcessRole | null;
   /** 是否只读 */
@@ -75,19 +75,12 @@ const roleTypeOptions: SelectOption[] = [
 ];
 
 /** 预设泳道颜色 */
-const colorSwatches = [
-  '#E3F2FD', '#E8F5E9', '#FFF3E0', '#F3E5F5',
-  '#E0F7FA', '#FBE9E7', '#F1F8E9', '#FCE4EC'
-];
+const colorSwatches = ['#E3F2FD', '#E8F5E9', '#FFF3E0', '#F3E5F5', '#E0F7FA', '#FBE9E7', '#F1F8E9', '#FCE4EC'];
 
 /** 表单校验规则 */
 const rules: FormRules = {
-  roleName: [
-    { required: true, message: '请输入角色名称', trigger: 'blur' }
-  ],
-  roleType: [
-    { required: true, message: '请选择角色类型', trigger: 'change' }
-  ]
+  roleName: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
+  roleType: [{ required: true, message: '请选择角色类型', trigger: 'change' }]
 };
 
 /** 监听角色数据变化 */
@@ -142,12 +135,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <NDrawer
-    :show="show"
-    :width="500"
-    placement="right"
-    @update:show="emit('update:show', $event)"
-  >
+  <NDrawer :show="show" :width="500" placement="right" @update:show="emit('update:show', $event)">
     <NDrawerContent :title="drawerTitle" closable>
       <NForm
         ref="formRef"
@@ -165,11 +153,7 @@ async function handleSave() {
         <NGrid :cols="2" :x-gap="16">
           <NGi>
             <NFormItem label="角色类型" path="roleType">
-              <NSelect
-                v-model:value="formData.roleType"
-                :options="roleTypeOptions"
-                placeholder="请选择"
-              />
+              <NSelect v-model:value="formData.roleType" :options="roleTypeOptions" placeholder="请选择" />
             </NFormItem>
           </NGi>
           <NGi>
@@ -184,22 +168,13 @@ async function handleSave() {
         </NFormItem>
 
         <NFormItem label="角色职责" path="responsibility">
-          <NInput
-            v-model:value="formData.responsibility"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入角色职责描述"
-          />
+          <NInput v-model:value="formData.responsibility" type="textarea" :rows="4" placeholder="请输入角色职责描述" />
         </NFormItem>
 
         <NGrid :cols="2" :x-gap="16">
           <NGi>
             <NFormItem label="泳道颜色" path="swimlaneColor">
-              <NColorPicker
-                v-model:value="formData.swimlaneColor"
-                :swatches="colorSwatches"
-                :show-alpha="false"
-              />
+              <NColorPicker v-model:value="formData.swimlaneColor" :swatches="colorSwatches" :show-alpha="false" />
             </NFormItem>
           </NGi>
           <NGi>
@@ -216,11 +191,7 @@ async function handleSave() {
         </NGrid>
 
         <NFormItem label="显示顺序" path="orderNum">
-          <NInputNumber
-            v-model:value="formData.orderNum"
-            :min="0"
-            placeholder="数字越小越靠前"
-          />
+          <NInputNumber v-model:value="formData.orderNum" :min="0" placeholder="数字越小越靠前" />
         </NFormItem>
       </NForm>
 

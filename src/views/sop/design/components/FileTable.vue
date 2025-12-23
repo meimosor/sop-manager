@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup lang="tsx">
 import { computed, h } from 'vue';
-import { NButton, NDataTable, NSpace, NTag, NPopconfirm, NIcon } from 'naive-ui';
+import { NButton, NDataTable, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 
 defineOptions({
@@ -9,7 +9,7 @@ defineOptions({
 
 interface Props {
   /** 文件列表 */
-  files: Api.Sop.ProcessFile[];
+  files?: Api.Sop.ProcessFile[];
   /** 是否只读 */
   readonly?: boolean;
 }
@@ -120,33 +120,18 @@ const columns = computed<DataTableColumns<Api.Sop.ProcessFile>>(() => {
     render: row => (
       <NSpace justify="center" size="small">
         {row.fileUrl && (
-          <NButton
-            text
-            type="info"
-            size="small"
-            onClick={() => emit('preview', row)}
-          >
+          <NButton text type="info" size="small" onClick={() => emit('preview', row)}>
             预览
           </NButton>
         )}
         {row.fileUrl && (
-          <NButton
-            text
-            type="primary"
-            size="small"
-            onClick={() => emit('download', row)}
-          >
+          <NButton text type="primary" size="small" onClick={() => emit('download', row)}>
             下载
           </NButton>
         )}
         {!props.readonly && (
           <>
-            <NButton
-              text
-              type="primary"
-              size="small"
-              onClick={() => emit('edit', row)}
-            >
+            <NButton text type="primary" size="small" onClick={() => emit('edit', row)}>
               编辑
             </NButton>
             <NPopconfirm onPositiveClick={() => emit('delete', row.fileId)}>

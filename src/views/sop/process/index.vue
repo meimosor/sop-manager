@@ -1,20 +1,16 @@
-<script setup lang="ts">
-import { ref, reactive, onMounted, h } from 'vue';
+<script setup lang="tsx">
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import {
-  NCard, NDataTable, NSpace, NButton, NInput, NSelect, NIcon, NSpin,
-  NPopconfirm, NTag, useMessage
-} from 'naive-ui';
-import type { DataTableColumns, DataTableRowKey } from 'naive-ui';
-import {
-  PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined,
-  ReloadOutlined, CopyOutlined, EyeOutlined
-} from '@vicons/antd';
-import { fetchGetProcessList, fetchDeleteProcess, fetchCopyProcess } from '@/service/api/sop/process';
+import { NDivider, NTag } from 'naive-ui';
+import { fetchCopyProcess, fetchDeleteProcess, fetchGetProcessList } from '@/service/api/sop/process';
 import { fetchGetArchitectureTreeSelect } from '@/service/api/sop/architecture';
+import { useAppStore } from '@/store/modules/app';
+import { defaultTransform, useNaivePaginatedTable, useTableOperate } from '@/hooks/common/table';
+import ButtonIcon from '@/components/custom/button-icon.vue';
 import { transformSelectOptions } from '../utils/tree-utils';
 import ProcessDrawer from './modules/process-drawer.vue';
 import ProcessDetailDrawer from './modules/process-detail-drawer.vue';
+import ProcessSearch from './modules/process-search.vue';
 
 /**
  * 流程定义管理
@@ -25,44 +21,14 @@ defineOptions({
 });
 
 const router = useRouter();
-const message = useMessage();
-
-// 状态
-const loading = ref(false);
-const tableData = ref<Api.Sop.Process[]>([]);
-const total = ref(0);
-const checkedRowKeys = ref<DataTableRowKey[]>([]);
-
-// 搜索条件
-const searchParams = reactive({
-  architectureId: null as number | null,
-  processName: '',
-  processCode: '',
-  processStatus: null as string | null,
-  pageNum: 1,
-  pageSize: 10
-});
+const appStore = useAppStore();
 
 // 架构树数据
 const architectureOptions = ref<any[]>([]);
 
-// 抽屉状态
-const drawerVisible = ref(false);
-const drawerMode = ref<'add' | 'edit'>('add');
-const editData = ref<Api.Sop.Process | null>(null);
-
 // 详情抽屉
 const detailVisible = ref(false);
 const detailProcessId = ref<CommonType.IdType>();
-
-// 状态选项
-const statusOptions = [
-  { label: '全部', value: null },
-  { label: '草稿', value: 'draft' },
-  { label: '待审批', value: 'pending' },
-  { label: '已发布', value: 'published' },
-  { label: '已归档', value: 'archived' }
-];
 
 // 状态标签映射
 const statusTagMap: Record<string, { type: 'default' | 'info' | 'success' | 'warning' | 'error'; label: string }> = {
@@ -72,121 +38,160 @@ const statusTagMap: Record<string, { type: 'default' | 'info' | 'success' | 'war
   archived: { type: 'info', label: '已归档' }
 };
 
-// 表格列定义
-const columns: DataTableColumns<Api.Sop.Process> = [
-  { type: 'selection' },
-  { title: '流程编号', key: 'processCode', width: 150 },
-  { title: '流程名称', key: 'processName', width: 200, ellipsis: { tooltip: true } },
-  { title: '所属架构', key: 'architectureName', width: 150 },
-  {
-    title: '状态',
-    key: 'processStatus',
-    width: 100,
-    render: (row) => {
-      const status = statusTagMap[row.processStatus] || { type: 'default', label: row.processStatus };
-      return h(NTag, { type: status.type, size: 'small' }, { default: () => status.label });
-    }
+const searchParams = ref<Api.Sop.ProcessSearchParams>({
+  pageNum: 1,
+  pageSize: 10,
+  architectureId: null,
+  processName: null,
+  processCode: null,
+  processStatus: null
+});
+
+// 先声明 tableOperate 相关变量
+let handleEdit: (id: CommonType.IdType) => void;
+
+const { columns, columnChecks, data, getData, getDataByPage, loading, mobilePagination } = useNaivePaginatedTable({
+  api: () => fetchGetProcessList(searchParams.value),
+  transform: response => defaultTransform(response),
+  onPaginationParamsChange: params => {
+    searchParams.value.pageNum = params.page;
+    searchParams.value.pageSize = params.pageSize;
   },
-  { title: '版本', key: 'version', width: 80 },
-  { title: '责任人', key: 'ownerName', width: 100 },
-  { title: '创建时间', key: 'createTime', width: 180 },
-  {
-    title: '操作',
-    key: 'actions',
-    width: 200,
-    fixed: 'right',
-    render: (row) => {
-      return h(NSpace, { size: 4 }, {
-        default: () => [
-          h(NButton, { size: 'small', quaternary: true, onClick: () => handleView(row) },
-            { icon: () => h(NIcon, null, { default: () => h(EyeOutlined) }) }),
-          h(NButton, { size: 'small', quaternary: true, onClick: () => handleEdit(row) },
-            { icon: () => h(NIcon, null, { default: () => h(EditOutlined) }) }),
-          h(NButton, { size: 'small', quaternary: true, onClick: () => handleDesign(row) },
-            { default: () => '设计' }),
-          h(NButton, { size: 'small', quaternary: true, onClick: () => handleCopy(row) },
-            { icon: () => h(NIcon, null, { default: () => h(CopyOutlined) }) }),
-          h(NPopconfirm, { onPositiveClick: () => handleDelete([row.processId]) }, {
-            trigger: () => h(NButton, { size: 'small', quaternary: true, type: 'error' },
-              { icon: () => h(NIcon, null, { default: () => h(DeleteOutlined) }) }),
-            default: () => '确定删除该流程吗？'
-          })
-        ]
-      });
+  columns: () => [
+    {
+      type: 'selection',
+      align: 'center',
+      width: 48
+    },
+    {
+      key: 'processCode',
+      title: '流程编号',
+      align: 'center',
+      minWidth: 150
+    },
+    {
+      key: 'processName',
+      title: '流程名称',
+      align: 'center',
+      minWidth: 200,
+      ellipsis: { tooltip: true }
+    },
+    {
+      key: 'architectureName',
+      title: '所属架构',
+      align: 'center',
+      minWidth: 150
+    },
+    {
+      key: 'processStatus',
+      title: '状态',
+      align: 'center',
+      minWidth: 100,
+      render(row) {
+        const status = statusTagMap[row.processStatus] || { type: 'default', label: row.processStatus };
+        return (
+          <NTag type={status.type} size="small">
+            {status.label}
+          </NTag>
+        );
+      }
+    },
+    {
+      key: 'version',
+      title: '版本',
+      align: 'center',
+      width: 80
+    },
+    {
+      key: 'ownerName',
+      title: '责任人',
+      align: 'center',
+      minWidth: 100
+    },
+    {
+      key: 'createTime',
+      title: '创建时间',
+      align: 'center',
+      minWidth: 180
+    },
+    {
+      key: 'operate',
+      title: '操作',
+      align: 'center',
+      width: 180,
+      fixed: 'right',
+      render: row => {
+        return (
+          <div class="flex-center">
+            <ButtonIcon
+              text
+              type="primary"
+              icon="ant-design:eye-outlined"
+              tooltipContent="查看"
+              onClick={() => handleView(row)}
+            />
+            <NDivider vertical />
+            <ButtonIcon
+              text
+              type="primary"
+              icon="ant-design:edit-outlined"
+              tooltipContent="编辑"
+              onClick={() => handleEdit?.(row.processId!)}
+            />
+            <NDivider vertical />
+            <ButtonIcon
+              text
+              type="primary"
+              icon="ant-design:apartment-outlined"
+              tooltipContent="设计"
+              onClick={() => handleDesign(row)}
+            />
+            <NDivider vertical />
+            <ButtonIcon
+              text
+              type="primary"
+              icon="ant-design:copy-outlined"
+              tooltipContent="复制"
+              onClick={() => handleCopy(row)}
+            />
+            <NDivider vertical />
+            <ButtonIcon
+              text
+              type="error"
+              icon="ant-design:delete-outlined"
+              tooltipContent="删除"
+              popconfirmContent="确定删除该流程吗？"
+              onPositiveClick={() => handleDelete(row.processId!)}
+            />
+          </div>
+        );
+      }
     }
-  }
-];
+  ]
+});
+
+const {
+  drawerVisible,
+  operateType,
+  editingData,
+  handleAdd,
+  handleEdit: _handleEdit,
+  checkedRowKeys,
+  onBatchDeleted,
+  onDeleted
+} = useTableOperate(data, 'processId', getData);
+
+// 赋值 handleEdit
+handleEdit = _handleEdit;
 
 /** 加载架构树 */
 async function loadArchitectureTree() {
   try {
-    const { data } = await fetchGetArchitectureTreeSelect();
-    architectureOptions.value = transformSelectOptions(data || []);
-  } catch (error) {
-    console.error('加载架构树失败:', error);
+    const { data: treeData } = await fetchGetArchitectureTreeSelect();
+    architectureOptions.value = transformSelectOptions(treeData || []);
+  } catch {
+    // 加载失败
   }
-}
-
-/** 加载流程列表 */
-async function loadData() {
-  loading.value = true;
-  try {
-    const { data } = await fetchGetProcessList({
-      ...searchParams,
-      architectureId: searchParams.architectureId || undefined,
-      processStatus: searchParams.processStatus || undefined
-    });
-    tableData.value = data?.rows || [];
-    total.value = data?.total || 0;
-  } catch (error) {
-    console.error('加载流程列表失败:', error);
-    message.error('加载流程列表失败');
-  } finally {
-    loading.value = false;
-  }
-}
-
-/** 搜索 */
-function handleSearch() {
-  searchParams.pageNum = 1;
-  loadData();
-}
-
-/** 重置 */
-function handleReset() {
-  searchParams.architectureId = null;
-  searchParams.processName = '';
-  searchParams.processCode = '';
-  searchParams.processStatus = null;
-  searchParams.pageNum = 1;
-  loadData();
-}
-
-/** 分页变化 */
-function handlePageChange(page: number) {
-  searchParams.pageNum = page;
-  loadData();
-}
-
-/** 每页条数变化 */
-function handlePageSizeChange(pageSize: number) {
-  searchParams.pageSize = pageSize;
-  searchParams.pageNum = 1;
-  loadData();
-}
-
-/** 新增 */
-function handleAdd() {
-  drawerMode.value = 'add';
-  editData.value = null;
-  drawerVisible.value = true;
-}
-
-/** 编辑 */
-function handleEdit(row: Api.Sop.Process) {
-  drawerMode.value = 'edit';
-  editData.value = row;
-  drawerVisible.value = true;
 }
 
 /** 查看详情 */
@@ -204,152 +209,70 @@ function handleDesign(row: Api.Sop.Process) {
 async function handleCopy(row: Api.Sop.Process) {
   try {
     await fetchCopyProcess(row.processId);
-    message.success('复制成功');
-    loadData();
-  } catch (error) {
-    console.error('复制失败:', error);
-    message.error('复制失败');
+    window.$message?.success('复制成功');
+    getData();
+  } catch {
+    window.$message?.error('复制失败');
   }
 }
 
 /** 删除 */
-async function handleDelete(ids: CommonType.IdType[]) {
-  try {
-    await fetchDeleteProcess(ids);
-    message.success('删除成功');
-    checkedRowKeys.value = [];
-    loadData();
-  } catch (error) {
-    console.error('删除失败:', error);
-    message.error('删除失败');
-  }
+async function handleDelete(processId: CommonType.IdType) {
+  const { error } = await fetchDeleteProcess([processId]);
+  if (error) return;
+  onDeleted();
 }
 
 /** 批量删除 */
-function handleBatchDelete() {
-  if (checkedRowKeys.value.length === 0) {
-    message.warning('请选择要删除的流程');
-    return;
-  }
-  handleDelete(checkedRowKeys.value as CommonType.IdType[]);
-}
-
-/** 抽屉关闭 */
-function handleDrawerClose(refresh?: boolean) {
-  drawerVisible.value = false;
-  if (refresh) {
-    loadData();
-  }
+async function handleBatchDelete() {
+  const { error } = await fetchDeleteProcess(checkedRowKeys.value as CommonType.IdType[]);
+  if (error) return;
+  onBatchDeleted();
 }
 
 // 初始化
-onMounted(() => {
-  loadArchitectureTree();
-  loadData();
-});
+loadArchitectureTree();
 </script>
 
 <template>
-  <div class="h-full flex flex-col gap-16px">
-    <!-- 搜索区域 -->
-    <NCard>
-      <NSpace wrap :size="16">
-        <NSelect
-          v-model:value="searchParams.architectureId"
-          :options="architectureOptions"
-          placeholder="所属架构"
-          clearable
-          style="width: 200px"
+  <div class="min-h-500px flex-col-stretch gap-16px overflow-hidden lt-sm:overflow-auto">
+    <ProcessSearch v-model:model="searchParams" :architecture-options="architectureOptions" @search="getDataByPage" />
+    <NCard title="流程定义管理" :bordered="false" size="small" class="card-wrapper sm:flex-1-hidden">
+      <template #header-extra>
+        <TableHeaderOperation
+          v-model:columns="columnChecks"
+          :disabled-delete="checkedRowKeys.length === 0"
+          :loading="loading"
+          :show-add="true"
+          :show-delete="true"
+          :show-export="false"
+          @add="handleAdd"
+          @delete="handleBatchDelete"
+          @refresh="getData"
         />
-        <NInput
-          v-model:value="searchParams.processName"
-          placeholder="流程名称"
-          clearable
-          style="width: 200px"
-          @keyup.enter="handleSearch"
-        />
-        <NInput
-          v-model:value="searchParams.processCode"
-          placeholder="流程编号"
-          clearable
-          style="width: 150px"
-          @keyup.enter="handleSearch"
-        />
-        <NSelect
-          v-model:value="searchParams.processStatus"
-          :options="statusOptions"
-          placeholder="状态"
-          clearable
-          style="width: 120px"
-        />
-        <NButton type="primary" @click="handleSearch">
-          <template #icon><NIcon :component="SearchOutlined" /></template>
-          搜索
-        </NButton>
-        <NButton @click="handleReset">
-          <template #icon><NIcon :component="ReloadOutlined" /></template>
-          重置
-        </NButton>
-      </NSpace>
+      </template>
+      <NDataTable
+        v-model:checked-row-keys="checkedRowKeys"
+        :columns="columns"
+        :data="data"
+        size="small"
+        :flex-height="!appStore.isMobile"
+        :scroll-x="1400"
+        :loading="loading"
+        remote
+        :row-key="row => row.processId"
+        :pagination="mobilePagination"
+        class="sm:h-full"
+      />
+      <ProcessDrawer
+        v-model:visible="drawerVisible"
+        :mode="operateType"
+        :data="editingData"
+        @close="refresh => refresh && getData()"
+      />
+      <ProcessDetailDrawer v-model:visible="detailVisible" :process-id="detailProcessId" />
     </NCard>
-
-    <!-- 表格区域 -->
-    <NCard class="flex-1" content-style="height: 100%; display: flex; flex-direction: column;">
-      <!-- 工具栏 -->
-      <NSpace class="mb-12px">
-        <NButton type="primary" @click="handleAdd">
-          <template #icon><NIcon :component="PlusOutlined" /></template>
-          新增
-        </NButton>
-        <NPopconfirm @positive-click="handleBatchDelete">
-          <template #trigger>
-            <NButton type="error" :disabled="checkedRowKeys.length === 0">
-              <template #icon><NIcon :component="DeleteOutlined" /></template>
-              批量删除
-            </NButton>
-          </template>
-          确定删除选中的 {{ checkedRowKeys.length }} 条流程吗？
-        </NPopconfirm>
-      </NSpace>
-
-      <!-- 表格 -->
-      <NSpin :show="loading" class="flex-1">
-        <NDataTable
-          v-model:checked-row-keys="checkedRowKeys"
-          :columns="columns"
-          :data="tableData"
-          :row-key="(row: Api.Sop.Process) => row.processId"
-          :scroll-x="1200"
-          flex-height
-          class="h-full"
-          :pagination="{
-            page: searchParams.pageNum,
-            pageSize: searchParams.pageSize,
-            itemCount: total,
-            showSizePicker: true,
-            pageSizes: [10, 20, 50],
-            onChange: handlePageChange,
-            onUpdatePageSize: handlePageSizeChange
-          }"
-        />
-      </NSpin>
-    </NCard>
-
-    <!-- 新增/编辑抽屉 -->
-    <ProcessDrawer
-      v-model:visible="drawerVisible"
-      :mode="drawerMode"
-      :data="editData"
-      @close="handleDrawerClose"
-    />
-
-    <!-- 详情抽屉 -->
-    <ProcessDetailDrawer
-      v-model:visible="detailVisible"
-      :process-id="detailProcessId"
-    />
   </div>
 </template>
 
-<style scoped>
-</style>
+<style scoped></style>

@@ -4,6 +4,7 @@ export default defineConfig(
   { vue: true, unocss: true },
   {
     rules: {
+      complexity: ['warn', { max: 25 }],
       'vue/multi-word-component-names': [
         'warn',
         {
@@ -18,7 +19,9 @@ export default defineConfig(
           ignores: ['/^icon-/']
         }
       ],
-      'unocss/order-attributify': 'off'
+      'unocss/order-attributify': 'off',
+      'no-console': 'off',
+      'vue/no-static-inline-styles': 'off'
     }
   }
 );

@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import {
+  NButton,
   NDrawer,
   NDrawerContent,
   NForm,
   NFormItem,
+  NGi,
+  NGrid,
   NInput,
   NSelect,
-  NSwitch,
-  NTabs,
-  NTabPane,
-  NButton,
   NSpace,
-  NGrid,
-  NGi
+  NSwitch,
+  NTabPane,
+  NTabs
 } from 'naive-ui';
 import type { FormInst, FormRules, SelectOption } from 'naive-ui';
 import ActivityIoTable from './ActivityIoTable.vue';
@@ -24,11 +24,11 @@ defineOptions({
 
 interface Props {
   /** 是否显示 */
-  show: boolean;
+  show?: boolean;
   /** 活动数据 */
   activity?: Api.Sop.ProcessActivity | null;
   /** 角色列表 */
-  roles: Api.Sop.ProcessRole[];
+  roles?: Api.Sop.ProcessRole[];
   /** 是否只读 */
   readonly?: boolean;
 }
@@ -42,7 +42,11 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   'update:show': [value: boolean];
-  save: [data: Api.Sop.ProcessActivityOperateParams, inputs: Api.Sop.ActivityIoOperateParams[], outputs: Api.Sop.ActivityIoOperateParams[]];
+  save: [
+    data: Api.Sop.ProcessActivityOperateParams,
+    inputs: Api.Sop.ActivityIoOperateParams[],
+    outputs: Api.Sop.ActivityIoOperateParams[]
+  ];
 }>();
 
 /** 表单引用 */
@@ -102,12 +106,8 @@ const activityTypeOptions: SelectOption[] = [
 
 /** 表单校验规则 */
 const rules: FormRules = {
-  activityName: [
-    { required: true, message: '请输入活动名称', trigger: 'blur' }
-  ],
-  activityCode: [
-    { required: true, message: '请输入活动编号', trigger: 'blur' }
-  ]
+  activityName: [{ required: true, message: '请输入活动名称', trigger: 'blur' }],
+  activityCode: [{ required: true, message: '请输入活动编号', trigger: 'blur' }]
 };
 
 /** 是否KCP */
@@ -204,12 +204,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <NDrawer
-    :show="show"
-    :width="600"
-    placement="right"
-    @update:show="emit('update:show', $event)"
-  >
+  <NDrawer :show="show" :width="600" placement="right" @update:show="emit('update:show', $event)">
     <NDrawerContent :title="drawerTitle" closable>
       <NTabs v-model:value="activeTab" type="line" animated>
         <!-- 基本信息 -->
@@ -231,11 +226,7 @@ async function handleSave() {
               </NGi>
               <NGi>
                 <NFormItem label="活动类型" path="activityType">
-                  <NSelect
-                    v-model:value="formData.activityType"
-                    :options="activityTypeOptions"
-                    placeholder="请选择"
-                  />
+                  <NSelect v-model:value="formData.activityType" :options="activityTypeOptions" placeholder="请选择" />
                 </NFormItem>
               </NGi>
             </NGrid>
@@ -245,21 +236,11 @@ async function handleSave() {
             </NFormItem>
 
             <NFormItem label="执行角色" path="roleId">
-              <NSelect
-                v-model:value="formData.roleId"
-                :options="roleOptions"
-                placeholder="请选择执行角色"
-                clearable
-              />
+              <NSelect v-model:value="formData.roleId" :options="roleOptions" placeholder="请选择执行角色" clearable />
             </NFormItem>
 
             <NFormItem label="活动说明" path="description">
-              <NInput
-                v-model:value="formData.description"
-                type="textarea"
-                :rows="4"
-                placeholder="请输入活动说明"
-              />
+              <NInput v-model:value="formData.description" type="textarea" :rows="4" placeholder="请输入活动说明" />
             </NFormItem>
 
             <NGrid :cols="2" :x-gap="16">
@@ -276,12 +257,7 @@ async function handleSave() {
             </NGrid>
 
             <NFormItem v-if="isKcpChecked" label="KCP说明" path="kcpDesc">
-              <NInput
-                v-model:value="formData.kcpDesc"
-                type="textarea"
-                :rows="2"
-                placeholder="请输入KCP说明"
-              />
+              <NInput v-model:value="formData.kcpDesc" type="textarea" :rows="2" placeholder="请输入KCP说明" />
             </NFormItem>
 
             <NFormItem label="信息系统" path="infoSystem">
@@ -292,20 +268,12 @@ async function handleSave() {
 
         <!-- 输入 -->
         <NTabPane name="input" tab="输入">
-          <ActivityIoTable
-            v-model:data="inputs"
-            io-type="input"
-            :readonly="readonly"
-          />
+          <ActivityIoTable v-model:data="inputs" io-type="input" :readonly="readonly" />
         </NTabPane>
 
         <!-- 输出 -->
         <NTabPane name="output" tab="输出">
-          <ActivityIoTable
-            v-model:data="outputs"
-            io-type="output"
-            :readonly="readonly"
-          />
+          <ActivityIoTable v-model:data="outputs" io-type="output" :readonly="readonly" />
         </NTabPane>
       </NTabs>
 

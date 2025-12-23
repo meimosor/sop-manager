@@ -55,11 +55,7 @@ export function flattenTree<T extends { children?: T[] }>(list: T[]): T[] {
  * @param idKey ID字段名
  * @returns 找到的节点或undefined
  */
-export function findTreeNode<T extends Record<string, any>>(
-  list: T[],
-  id: any,
-  idKey = 'id'
-): T | undefined {
+export function findTreeNode<T extends Record<string, any>>(list: T[], id: any, idKey = 'id'): T | undefined {
   for (const item of list) {
     if (item[idKey] === id) {
       return item;

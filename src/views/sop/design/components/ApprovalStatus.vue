@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { NTag, NSpace, NTooltip, NButton } from 'naive-ui';
+import { NButton, NSpace, NTag, NTooltip } from 'naive-ui';
 
 defineOptions({
   name: 'ApprovalStatus'
@@ -63,43 +63,17 @@ const canCancel = computed(() => {
     <template v-if="status?.currentNode">
       <NTooltip>
         <template #trigger>
-          <span class="text-sm text-gray-500">
-            当前节点：{{ status.currentNode }}
-          </span>
+          <span class="text-sm text-gray-500">当前节点：{{ status.currentNode }}</span>
         </template>
-        <span v-if="status.currentAssigneeName">
-          审批人：{{ status.currentAssigneeName }}
-        </span>
+        <span v-if="status.currentAssigneeName">审批人：{{ status.currentAssigneeName }}</span>
       </NTooltip>
     </template>
 
     <!-- 操作按钮 -->
     <template v-if="showActions">
-      <NButton
-        v-if="canSubmit"
-        type="primary"
-        size="small"
-        @click="emit('submit')"
-      >
-        提交审批
-      </NButton>
-      <NButton
-        v-if="canCancel"
-        type="warning"
-        size="small"
-        @click="emit('cancel')"
-      >
-        撤销审批
-      </NButton>
-      <NButton
-        v-if="canSubmit"
-        type="success"
-        size="small"
-        secondary
-        @click="emit('publish')"
-      >
-        直接发布
-      </NButton>
+      <NButton v-if="canSubmit" type="primary" size="small" @click="emit('submit')">提交审批</NButton>
+      <NButton v-if="canCancel" type="warning" size="small" @click="emit('cancel')">撤销审批</NButton>
+      <NButton v-if="canSubmit" type="success" size="small" secondary @click="emit('publish')">直接发布</NButton>
     </template>
   </NSpace>
 </template>

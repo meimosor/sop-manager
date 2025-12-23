@@ -301,7 +301,14 @@ const local: App.I18n.Schema = {
     exception_500: '500',
     tool: 'System Tools',
     tool_gen: 'Code Generation',
-    about: 'About'
+    about: 'About',
+    sop: 'SOP Management',
+    sop_architecture: 'Process Architecture',
+    sop_design: 'Process Design',
+    sop_document: 'Process Document',
+    sop_portal: 'SOP Portal',
+    sop_process: 'Process Management',
+    sop_viewer: 'Process Viewer'
   },
   menu: {
     system_tenant: 'Tenant Management',

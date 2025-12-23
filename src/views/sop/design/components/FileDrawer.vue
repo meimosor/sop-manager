@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import {
+  NButton,
   NDrawer,
   NDrawerContent,
   NForm,
   NFormItem,
-  NInput,
-  NSelect,
-  NInputNumber,
-  NButton,
-  NSpace,
-  NGrid,
   NGi,
-  NUpload,
-  NUploadDragger,
+  NGrid,
+  NInput,
+  NInputNumber,
+  NSelect,
+  NSpace,
   NText,
-  NIcon
+  NUpload,
+  NUploadDragger
 } from 'naive-ui';
 import type { FormInst, FormRules, SelectOption, UploadFileInfo } from 'naive-ui';
 
@@ -25,7 +24,7 @@ defineOptions({
 
 interface Props {
   /** 是否显示 */
-  show: boolean;
+  show?: boolean;
   /** 文件数据 */
   file?: Api.Sop.ProcessFile | null;
   /** 活动列表（用于关联） */
@@ -92,12 +91,8 @@ const activityOptions = computed<SelectOption[]>(() => {
 
 /** 表单校验规则 */
 const rules: FormRules = {
-  fileName: [
-    { required: true, message: '请输入文件名称', trigger: 'blur' }
-  ],
-  fileType: [
-    { required: true, message: '请选择文件类型', trigger: 'change' }
-  ]
+  fileName: [{ required: true, message: '请输入文件名称', trigger: 'blur' }],
+  fileType: [{ required: true, message: '请选择文件类型', trigger: 'change' }]
 };
 
 /** 监听文件数据变化 */
@@ -176,12 +171,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <NDrawer
-    :show="show"
-    :width="500"
-    placement="right"
-    @update:show="emit('update:show', $event)"
-  >
+  <NDrawer :show="show" :width="500" placement="right" @update:show="emit('update:show', $event)">
     <NDrawerContent :title="drawerTitle" closable>
       <NForm
         ref="formRef"
@@ -194,12 +184,7 @@ async function handleSave() {
       >
         <!-- 文件上传区域 -->
         <NFormItem v-if="!readonly && !formData.fileId" label="上传文件">
-          <NUpload
-            action="/resource/oss/upload"
-            :max="1"
-            :default-upload="true"
-            @finish="handleUploadFinish"
-          >
+          <NUpload action="/resource/oss/upload" :max="1" :default-upload="true" @finish="handleUploadFinish">
             <NUploadDragger>
               <div class="py-4">
                 <NText class="text-gray-400">点击或拖拽文件到此处上传</NText>
@@ -215,11 +200,7 @@ async function handleSave() {
         <NGrid :cols="2" :x-gap="16">
           <NGi>
             <NFormItem label="文件类型" path="fileType">
-              <NSelect
-                v-model:value="formData.fileType"
-                :options="fileTypeOptions"
-                placeholder="请选择"
-              />
+              <NSelect v-model:value="formData.fileType" :options="fileTypeOptions" placeholder="请选择" />
             </NFormItem>
           </NGi>
           <NGi>
@@ -243,20 +224,11 @@ async function handleSave() {
         </NFormItem>
 
         <NFormItem label="显示顺序" path="orderNum">
-          <NInputNumber
-            v-model:value="formData.orderNum"
-            :min="0"
-            placeholder="数字越小越靠前"
-          />
+          <NInputNumber v-model:value="formData.orderNum" :min="0" placeholder="数字越小越靠前" />
         </NFormItem>
 
         <NFormItem label="备注" path="remark">
-          <NInput
-            v-model:value="formData.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注"
-          />
+          <NInput v-model:value="formData.remark" type="textarea" :rows="3" placeholder="请输入备注" />
         </NFormItem>
       </NForm>
 

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { NTimeline, NTimelineItem, NTag, NEmpty, NSpace, NAvatar, NText } from 'naive-ui';
+import { NAvatar, NEmpty, NSpace, NTag, NText, NTimeline, NTimelineItem } from 'naive-ui';
 
 defineOptions({
   name: 'ApprovalHistory'
@@ -8,12 +7,12 @@ defineOptions({
 
 interface Props {
   /** 审批历史列表 */
-  history: Api.Sop.ApprovalHistory[];
+  history?: Api.Sop.ApprovalHistory[];
   /** 是否加载中 */
   loading?: boolean;
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   history: () => [],
   loading: false
 });
@@ -77,12 +76,7 @@ function formatTime(time: string | undefined): string {
         <div class="mt-2">
           <!-- 审批人信息 -->
           <NSpace align="center" :size="8" class="mb-2">
-            <NAvatar
-              v-if="item.assigneeAvatar"
-              :src="item.assigneeAvatar"
-              :size="24"
-              round
-            />
+            <NAvatar v-if="item.assigneeAvatar" :src="item.assigneeAvatar" :size="24" round />
             <NAvatar v-else :size="24" round>
               {{ item.assigneeName?.charAt(0) || '?' }}
             </NAvatar>
@@ -90,7 +84,7 @@ function formatTime(time: string | undefined): string {
           </NSpace>
 
           <!-- 审批意见 -->
-          <div v-if="item.comment" class="text-sm text-gray-600 mb-2">
+          <div v-if="item.comment" class="mb-2 text-sm text-gray-600">
             {{ item.comment }}
           </div>
 

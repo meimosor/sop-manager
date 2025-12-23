@@ -55,7 +55,10 @@ export function fetchDeleteActivity(activityIds: CommonType.IdType[]) {
 /**
  * 批量保存活动（流程设计器同步）
  */
-export function fetchBatchSaveActivities(processId: CommonType.IdType, activities: Api.Sop.ProcessActivityOperateParams[]) {
+export function fetchBatchSaveActivities(
+  processId: CommonType.IdType,
+  activities: Api.Sop.ProcessActivityOperateParams[]
+) {
   return request<boolean>({
     url: `/sop/activity/batch/${processId}`,
     method: 'post',

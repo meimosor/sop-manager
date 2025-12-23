@@ -1,4 +1,10 @@
+import axios from 'axios';
 import { request } from '@/service/request';
+import { localStg } from '@/utils/storage';
+import { getServiceBaseURL } from '@/utils/service';
+
+const isHttpProxy = import.meta.env.DEV && import.meta.env.VITE_HTTP_PROXY === 'Y';
+const { baseURL } = getServiceBaseURL(import.meta.env, isHttpProxy);
 
 /**
  * 获取流程文档数据
@@ -15,12 +21,18 @@ export function fetchDocumentData(processId: CommonType.IdType) {
  * 导出流程文档为Word格式
  * @param processId 流程ID
  */
-export function exportDocumentWord(processId: CommonType.IdType) {
-  return request<Blob>({
-    url: `/sop/document/export/${processId}`,
+export async function exportDocumentWord(processId: CommonType.IdType) {
+  const token = localStg.get('token');
+  const response = await axios({
+    url: `${baseURL}/sop/document/export/${processId}`,
     method: 'get',
-    responseType: 'blob'
+    responseType: 'blob',
+    headers: {
+      Authorization: token ? `Bearer ${token}` : '',
+      Clientid: import.meta.env.VITE_APP_CLIENT_ID
+    }
   });
+  return { data: response.data as Blob, error: null };
 }
 
 /**

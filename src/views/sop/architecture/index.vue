@@ -1,9 +1,22 @@
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue';
-import { NButton, NCard, NSpace, NInput, NTree, NEmpty, NIcon, NSpin, NDescriptions, NDescriptionsItem, NTag, NPopconfirm, useMessage } from 'naive-ui';
+import { computed, onMounted, reactive, ref } from 'vue';
+import {
+  NButton,
+  NCard,
+  NDescriptions,
+  NDescriptionsItem,
+  NEmpty,
+  NInput,
+  NPopconfirm,
+  NSpace,
+  NSpin,
+  NTag,
+  NTree,
+  useMessage
+} from 'naive-ui';
 import type { TreeOption } from 'naive-ui';
-import { PlusOutlined, EditOutlined, DeleteOutlined, ReloadOutlined } from '@vicons/antd';
-import { fetchGetArchitectureList, fetchDeleteArchitecture } from '@/service/api/sop/architecture';
+import { fetchDeleteArchitecture, fetchGetArchitectureList } from '@/service/api/sop/architecture';
+import SvgIcon from '@/components/custom/svg-icon.vue';
 import ArchitectureDrawer from './modules/architecture-drawer.vue';
 
 /**
@@ -58,8 +71,7 @@ async function loadTreeData() {
     if (treeData.value.length > 0) {
       expandedKeys.value = treeData.value.map(item => String(item.key));
     }
-  } catch (error) {
-    console.error('加载架构数据失败:', error);
+  } catch {
     message.error('加载架构数据失败');
   } finally {
     loading.value = false;
@@ -78,9 +90,9 @@ function buildTree(list: Api.Sop.Architecture[]): { tree: TreeOption[]; map: Map
   for (const item of list) {
     const id = String(item.architectureId);
     const parentId = String(item.parentId || 0);
-    
+
     dataMap.set(id, item);
-    
+
     const node = treeMap.get(id) || { key: id, label: '', children: [] };
     node.label = item.architectureName;
     node.raw = item;
@@ -145,8 +157,8 @@ async function handleDelete() {
     message.success('删除成功');
     selectedKeys.value = [];
     loadTreeData();
-  } catch (error) {
-    console.error('删除失败:', error);
+  } catch {
+    // 删除失败
   }
 }
 
@@ -156,7 +168,7 @@ async function handleCascadeDelete() {
     message.warning('请先选择一个架构节点');
     return;
   }
-  // TODO: 调用级联删除接口
+  // 级联删除功能待实现
   message.info('级联删除功能开发中');
 }
 
@@ -182,22 +194,22 @@ onMounted(() => {
 <template>
   <div class="h-full flex gap-16px">
     <!-- 左侧架构树 -->
-    <NCard title="流程架构" class="w-280px flex-shrink-0 h-full flex flex-col">
+    <NCard title="流程架构" class="h-full w-280px flex flex-col flex-shrink-0">
       <template #header-extra>
         <NSpace :size="8">
           <NButton size="small" quaternary @click="handleAddRoot">
             <template #icon>
-              <NIcon :component="PlusOutlined" />
+              <SvgIcon icon="ant-design:plus-outlined" />
             </template>
           </NButton>
           <NButton size="small" quaternary @click="handleCascadeDelete">
             <template #icon>
-              <NIcon :component="DeleteOutlined" />
+              <SvgIcon icon="ant-design:delete-outlined" />
             </template>
           </NButton>
           <NButton size="small" quaternary @click="handleRefresh">
             <template #icon>
-              <NIcon :component="ReloadOutlined" />
+              <SvgIcon icon="ant-design:reload-outlined" />
             </template>
           </NButton>
         </NSpace>
@@ -226,7 +238,7 @@ onMounted(() => {
             expand-on-click
             selectable
             @update:selected-keys="handleTreeSelect"
-            @update:expanded-keys="(keys: string[]) => expandedKeys = keys"
+            @update:expanded-keys="(keys: string[]) => (expandedKeys = keys)"
           />
           <NEmpty v-else description="暂无数据" />
         </NSpin>
@@ -239,13 +251,13 @@ onMounted(() => {
         <NSpace v-if="selectedArchitecture" :size="8">
           <NButton size="small" type="primary" @click="handleAddChild">
             <template #icon>
-              <NIcon :component="PlusOutlined" />
+              <SvgIcon icon="ant-design:plus-outlined" />
             </template>
             新增子架构
           </NButton>
           <NButton size="small" @click="handleEdit">
             <template #icon>
-              <NIcon :component="EditOutlined" />
+              <SvgIcon icon="ant-design:edit-outlined" />
             </template>
             编辑
           </NButton>
@@ -253,7 +265,7 @@ onMounted(() => {
             <template #trigger>
               <NButton size="small" type="error">
                 <template #icon>
-                  <NIcon :component="DeleteOutlined" />
+                  <SvgIcon icon="ant-design:delete-outlined" />
                 </template>
                 删除
               </NButton>
@@ -276,7 +288,13 @@ onMounted(() => {
         </NDescriptionsItem>
         <NDescriptionsItem label="架构类型">
           <NTag :type="selectedArchitecture.architectureType === 'folder' ? 'info' : 'success'" size="small">
-            {{ selectedArchitecture.architectureType === 'folder' ? '文件夹' : selectedArchitecture.architectureType === 'group' ? '流程组' : '流程' }}
+            {{
+              selectedArchitecture.architectureType === 'folder'
+                ? '文件夹'
+                : selectedArchitecture.architectureType === 'group'
+                  ? '流程组'
+                  : '流程'
+            }}
           </NTag>
         </NDescriptionsItem>
         <NDescriptionsItem label="状态">

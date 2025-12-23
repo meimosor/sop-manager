@@ -297,7 +297,14 @@ const local: App.I18n.Schema = {
     exception_500: '500',
     tool: '系统工具',
     tool_gen: '代码生成',
-    about: '关于'
+    about: '关于',
+    sop: 'SOP管理',
+    sop_architecture: '流程架构',
+    sop_design: '流程设计',
+    sop_document: '流程文档',
+    sop_portal: 'SOP门户',
+    sop_process: '流程管理',
+    sop_viewer: '流程查看'
   },
   menu: {
     system_tenant: '租户管理',

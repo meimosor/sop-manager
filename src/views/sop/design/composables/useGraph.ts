@@ -3,30 +3,19 @@
  * @description 封装 AntV X6 v3 画布的初始化、插件注册和生命周期管理
  * @version 3.1.3 - X6 v3 版本，插件从主包统一导入
  */
-import { ref, onMounted, onUnmounted, type Ref } from 'vue';
+import { type Ref, onMounted, onUnmounted, ref } from 'vue';
+import { Clipboard, Dnd, Export, Graph, History, Keyboard, MiniMap, Scroller, Selection, Snapline } from '@antv/x6';
 import {
-  Graph,
-  Selection,
-  Snapline,
-  Keyboard,
-  Clipboard,
-  History,
-  Scroller,
-  MiniMap,
-  Export,
-  Dnd
-} from '@antv/x6';
-import {
+  backgroundConfig,
+  connectingConfig,
+  defaultEdgeStyle,
+  dndConfig,
+  embeddingConfig,
   graphConfig,
   gridConfig,
-  backgroundConfig,
-  mousewheelConfig,
-  connectingConfig,
   highlightingConfig,
-  embeddingConfig,
-  defaultEdgeStyle,
   minimapConfig,
-  dndConfig
+  mousewheelConfig
 } from '../config/graphConfig';
 import { registerShortcuts } from '../config/shortcutConfig';
 import { registerCustomNodes } from '../nodes';
@@ -57,7 +46,7 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
   const initGraph = () => {
     const container = document.getElementById(containerId);
     if (!container) {
-      console.error(`[useGraph] Container #${containerId} not found`);
+      window.$message?.error(`[useGraph] Container #${containerId} not found`);
       return;
     }
 
@@ -66,6 +55,61 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
       registerCustomNodes();
       nodesRegistered = true;
     }
+
+    // 注册插件函数
+    const registerPlugins = () => {
+      if (!graph.value) return;
+
+      // 框选插件
+      graph.value.use(
+        new Selection({
+          enabled: true,
+          multiple: true,
+          rubberband: true,
+          movable: true,
+          showNodeSelectionBox: true,
+          showEdgeSelectionBox: true,
+          modifiers: 'shift'
+        })
+      );
+
+      // 对齐线插件
+      graph.value.use(new Snapline({ enabled: true }));
+
+      // 快捷键插件
+      graph.value.use(new Keyboard({ enabled: true, global: true }));
+
+      // 复制粘贴插件
+      graph.value.use(new Clipboard({ enabled: true }));
+
+      // 历史记录插件
+      graph.value.use(new History({ enabled: true, stackSize: 50 }));
+
+      // 滚动画布插件
+      graph.value.use(new Scroller({ enabled: true, pannable: true, pageVisible: false, pageBreak: false }));
+
+      // 导出插件
+      graph.value.use(new Export());
+
+      // 小地图插件
+      if (minimapContainerId) {
+        const minimapContainer = document.getElementById(minimapContainerId);
+        if (minimapContainer) {
+          graph.value.use(new MiniMap({ container: minimapContainer, ...minimapConfig }));
+        }
+      }
+    };
+
+    // 初始化 Dnd 拖拽函数
+    const initDnd = () => {
+      if (!graph.value) return;
+      dnd.value = new Dnd({
+        target: graph.value,
+        ...dndConfig,
+        getDragNode: node => node.clone({ keepId: true }),
+        getDropNode: node => node.clone({ keepId: true })
+      });
+    };
 
     // 创建画布实例
     graph.value = new Graph({
@@ -79,7 +123,6 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
       mousewheel: mousewheelConfig,
       connecting: {
         ...connectingConfig,
-        // 创建连线时的默认样式
         createEdge() {
           return graph.value!.createEdge({
             shape: 'edge',
@@ -89,7 +132,6 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
             zIndex: 0
           });
         },
-        // 连线校验：禁止自连接
         validateConnection({ sourceCell, targetCell }) {
           return sourceCell !== targetCell;
         }
@@ -97,7 +139,6 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
       highlighting: highlightingConfig,
       embedding: {
         ...embeddingConfig,
-        // 泳道嵌入逻辑：节点完全在泳道内时才嵌入
         findParent({ node }) {
           const bbox = node.getBBox();
           return this.getNodes().filter(n => {
@@ -124,112 +165,20 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
   };
 
   /**
-   * 注册 X6 插件
-   * @description X6 v3 所有插件从主包导入，使用 graph.use() 注册
-   */
-  const registerPlugins = () => {
-    if (!graph.value) return;
-
-    // 框选插件
-    graph.value.use(
-      new Selection({
-        enabled: true,
-        multiple: true,
-        rubberband: true,
-        movable: true,
-        showNodeSelectionBox: true,
-        showEdgeSelectionBox: true,
-        // 框选使用 Shift 键触发，避免与 Scroller 冲突
-        modifiers: 'shift'
-      })
-    );
-
-    // 对齐线插件
-    graph.value.use(
-      new Snapline({
-        enabled: true
-      })
-    );
-
-    // 快捷键插件
-    graph.value.use(
-      new Keyboard({
-        enabled: true,
-        global: true
-      })
-    );
-
-    // 复制粘贴插件
-    graph.value.use(
-      new Clipboard({
-        enabled: true
-      })
-    );
-
-    // 历史记录插件（撤销/重做）
-    graph.value.use(
-      new History({
-        enabled: true,
-        stackSize: 50
-      })
-    );
-
-    // 滚动画布插件（启用后自动禁用 panning）
-    graph.value.use(
-      new Scroller({
-        enabled: true,
-        pannable: true,
-        pageVisible: false,
-        pageBreak: false
-      })
-    );
-
-    // 导出插件
-    graph.value.use(new Export());
-
-    // 小地图插件（如果提供了容器）
-    if (minimapContainerId) {
-      const minimapContainer = document.getElementById(minimapContainerId);
-      if (minimapContainer) {
-        graph.value.use(
-          new MiniMap({
-            container: minimapContainer,
-            ...minimapConfig
-          })
-        );
-      }
-    }
-  };
-
-  /**
-   * 初始化 Dnd 拖拽
-   * @description 用于从元素面板拖拽节点到画布
-   */
-  const initDnd = () => {
-    if (!graph.value) return;
-
-    dnd.value = new Dnd({
-      target: graph.value,
-      ...dndConfig,
-      // 拖拽节点样式
-      getDragNode: (node) => node.clone({ keepId: true }),
-      // 放置节点样式
-      getDropNode: (node) => node.clone({ keepId: true })
-    });
-  };
-
-  /**
    * 开始拖拽节点
    * @param e - 鼠标事件
    * @param nodeConfig - 节点配置
    */
-  const startDrag = (e: MouseEvent, nodeConfig: {
-    shape: string;
-    width: number;
-    height: number;
-    label?: string;
-    data?: Record<string, any>;
-  }) => {
+  const startDrag = (
+    e: MouseEvent,
+    nodeConfig: {
+      shape: string;
+      width: number;
+      height: number;
+      label?: string;
+      data?: Record<string, any>;
+    }
+  ) => {
     if (!graph.value || !dnd.value) return;
 
     const node = graph.value.createNode({

@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import {
+  NAlert,
+  NButton,
+  NDivider,
   NDrawer,
   NDrawerContent,
   NForm,
   NFormItem,
-  NInput,
-  NSelect,
-  NInputNumber,
-  NButton,
-  NSpace,
-  NGrid,
   NGi,
-  NDivider,
-  NAlert,
+  NGrid,
+  NInput,
+  NInputNumber,
+  NSelect,
+  NSpace,
   NTooltip
 } from 'naive-ui';
 import type { FormInst, FormRules, SelectOption } from 'naive-ui';
@@ -24,7 +24,7 @@ defineOptions({
 
 interface Props {
   /** 是否显示 */
-  show: boolean;
+  show?: boolean;
   /** KPI数据 */
   kpi?: Api.Sop.ProcessKpi | null;
   /** 是否只读 */
@@ -106,9 +106,7 @@ const formulaTemplates: Array<{ label: string; formula: string; desc: string }> 
 
 /** 表单校验规则 */
 const rules: FormRules = {
-  kpiName: [
-    { required: true, message: '请输入KPI名称', trigger: 'blur' }
-  ]
+  kpiName: [{ required: true, message: '请输入KPI名称', trigger: 'blur' }]
 };
 
 /** 监听KPI数据变化 */
@@ -171,12 +169,7 @@ async function handleSave() {
 </script>
 
 <template>
-  <NDrawer
-    :show="show"
-    :width="560"
-    placement="right"
-    @update:show="emit('update:show', $event)"
-  >
+  <NDrawer :show="show" :width="560" placement="right" @update:show="emit('update:show', $event)">
     <NDrawerContent :title="drawerTitle" closable>
       <NForm
         ref="formRef"
@@ -222,15 +215,11 @@ async function handleSave() {
 
         <!-- 公式模板 -->
         <div v-if="!readonly" class="mb-3">
-          <span class="text-xs text-gray-500 mr-2">常用模板：</span>
+          <span class="mr-2 text-xs text-gray-500">常用模板：</span>
           <NSpace size="small">
             <NTooltip v-for="tpl in formulaTemplates" :key="tpl.label">
               <template #trigger>
-                <NButton
-                  size="tiny"
-                  secondary
-                  @click="applyFormulaTemplate(tpl.formula)"
-                >
+                <NButton size="tiny" secondary @click="applyFormulaTemplate(tpl.formula)">
                   {{ tpl.label }}
                 </NButton>
               </template>
@@ -288,21 +277,11 @@ async function handleSave() {
         </NFormItem>
 
         <NFormItem label="显示顺序" path="orderNum">
-          <NInputNumber
-            v-model:value="formData.orderNum"
-            :min="0"
-            placeholder="数字越小越靠前"
-            class="w-full"
-          />
+          <NInputNumber v-model:value="formData.orderNum" :min="0" placeholder="数字越小越靠前" class="w-full" />
         </NFormItem>
 
         <NFormItem label="备注" path="remark">
-          <NInput
-            v-model:value="formData.remark"
-            type="textarea"
-            :rows="2"
-            placeholder="请输入备注"
-          />
+          <NInput v-model:value="formData.remark" type="textarea" :rows="2" placeholder="请输入备注" />
         </NFormItem>
       </NForm>
 

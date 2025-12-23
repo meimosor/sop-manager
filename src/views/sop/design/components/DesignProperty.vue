@@ -3,18 +3,16 @@
  * 属性面板
  * @description 选中节点的属性编辑面板
  */
-import { ref, computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Node } from '@antv/x6';
 
 const props = defineProps<{
   selectedNode: Node | null;
-  processInfo: any;
   roleOptions?: { label: string; value: string }[];
 }>();
 
 const emit = defineEmits<{
   (e: 'update:node', node: Node, data: any): void;
-  (e: 'update:process', data: any): void;
 }>();
 
 const activeTab = ref('basic');
@@ -156,12 +154,7 @@ watch(formData, handleUpdate, { deep: true });
                 </NFormItem>
 
                 <NFormItem label="活动说明">
-                  <NInput
-                    v-model:value="formData.description"
-                    type="textarea"
-                    :rows="4"
-                    placeholder="请输入活动说明"
-                  />
+                  <NInput v-model:value="formData.description" type="textarea" :rows="4" placeholder="请输入活动说明" />
                 </NFormItem>
 
                 <NFormItem label="办理时限">

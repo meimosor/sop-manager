@@ -4,9 +4,8 @@
  * @description 基于 AntV X6 v3 的流程图设计器
  * @version 2.0.0 - 使用官方 Dnd 插件实现拖拽
  */
-import { ref, computed, onMounted, onUnmounted, toRef } from 'vue';
+import { computed, onMounted, onUnmounted, ref, toRef } from 'vue';
 import { useRoute } from 'vue-router';
-import type { Node } from '@antv/x6';
 import { useGraph } from './composables/useGraph';
 import { useGraphData } from './composables/useGraphData';
 import { useValidation } from './composables/useValidation';
@@ -22,14 +21,10 @@ const route = useRoute();
 const processId = computed(() => (route.params.id as string) || '');
 
 // 画布管理
-const {
-  graph,
-  isReady,
-  startDrag,
-  exportPNG,
-  exportSVG,
-  exportJSON
-} = useGraph('graph-container', 'minimap-container');
+const { graph, isReady, startDrag, exportPNG, exportSVG, exportJSON } = useGraph(
+  'graph-container',
+  'minimap-container'
+);
 
 // 数据管理
 const {
@@ -41,14 +36,16 @@ const {
   startAutoSave,
   stopAutoSave,
   watchGraphChanges
-} = useGraphData(graph, toRef(() => processId.value));
+} = useGraphData(
+  graph,
+  toRef(() => processId.value)
+);
 
 // 规范检查
 const { errors, validate, locateError } = useValidation(graph);
 
 // 状态
-const selectedNode = ref<Node | null>(null);
-const processInfo = ref<any>(null);
+const selectedNode = ref<any>(null);
 const showValidationModal = ref(false);
 
 // 角色选项（实际应从 API 获取）
@@ -59,7 +56,7 @@ const roleOptions = ref([
 ]);
 
 /** 处理节点选中 */
-const handleNodeSelected = (node: Node | null) => {
+const handleNodeSelected = (node: any) => {
   selectedNode.value = node;
 };
 
@@ -103,16 +100,17 @@ const handleExport = async (type: string) => {
         exportSVG(`flow-${processId.value || 'untitled'}`);
         window.$message?.success('SVG 导出成功');
         break;
+      default:
+        break;
     }
-  } catch (error) {
-    console.error('[Export Error]', error);
+  } catch {
     window.$message?.error('导出失败');
   }
 };
 
 /** 处理步骤变化 */
-const handleStepChange = (step: number) => {
-  console.log('[DesignWizard] Step changed:', step);
+const handleStepChange = (_step: number) => {
+  // 步骤变化处理
 };
 
 /** 处理提交审批 */
@@ -182,11 +180,7 @@ onUnmounted(() => {
 
       <!-- 右侧属性面板 -->
       <div class="design-right">
-        <DesignProperty
-          :selected-node="selectedNode"
-          :process-info="processInfo"
-          :role-options="roleOptions"
-        />
+        <DesignProperty :selected-node="selectedNode" :role-options="roleOptions" />
       </div>
     </div>
 

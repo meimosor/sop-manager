@@ -3,7 +3,7 @@
  * 设计器工具栏
  * @description 提供撤销/重做/缩放/保存/导出等操作
  */
-import { ref, computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Graph } from '@antv/x6';
 
 const props = defineProps<{

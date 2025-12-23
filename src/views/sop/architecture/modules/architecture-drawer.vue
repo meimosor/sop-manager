@@ -1,8 +1,24 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
-import { NDrawer, NDrawerContent, NForm, NFormItem, NInput, NInputNumber, NSelect, NTreeSelect, NButton, NSpace, useMessage } from 'naive-ui';
+import { computed, ref, watch } from 'vue';
+import {
+  NButton,
+  NDrawer,
+  NDrawerContent,
+  NForm,
+  NFormItem,
+  NInput,
+  NInputNumber,
+  NSelect,
+  NSpace,
+  NTreeSelect,
+  useMessage
+} from 'naive-ui';
 import type { FormInst, FormRules } from 'naive-ui';
-import { fetchCreateArchitecture, fetchUpdateArchitecture, fetchGetArchitectureTreeSelect } from '@/service/api/sop/architecture';
+import {
+  fetchCreateArchitecture,
+  fetchGetArchitectureTreeSelect,
+  fetchUpdateArchitecture
+} from '@/service/api/sop/architecture';
 
 /**
  * 架构新增/编辑抽屉组件
@@ -13,8 +29,8 @@ defineOptions({
 });
 
 interface Props {
-  visible: boolean;
-  mode: 'add' | 'edit';
+  visible?: boolean;
+  mode?: 'add' | 'edit';
   data?: Api.Sop.Architecture | null;
   parent?: Api.Sop.Architecture | null;
 }
@@ -28,7 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  'close': [refresh?: boolean];
+  close: [refresh?: boolean];
 }>();
 
 const message = useMessage();
@@ -41,16 +57,16 @@ const parentTreeData = ref<any[]>([]);
 
 /** 默认表单数据 */
 const getDefaultFormData = () => ({
-  architectureId: undefined as number | undefined,
-  parentId: 0,
+  architectureId: undefined as CommonType.IdType | undefined,
+  parentId: 0 as CommonType.IdType,
   architectureName: '',
   architectureCode: '',
-  architectureType: 'folder',
+  architectureType: 'folder' as string,
   icon: '',
   iconColor: '',
-  leader: undefined as number | undefined,
+  leader: undefined as CommonType.IdType | undefined,
   orderNum: 0,
-  status: '0',
+  status: '0' as Api.Common.EnableStatus,
   remark: ''
 });
 
@@ -76,12 +92,8 @@ const rules: FormRules = {
     { required: true, message: '请输入架构名称', trigger: 'blur' },
     { max: 100, message: '架构名称长度不能超过100个字符', trigger: 'blur' }
   ],
-  architectureCode: [
-    { max: 64, message: '架构编码长度不能超过64个字符', trigger: 'blur' }
-  ],
-  architectureType: [
-    { required: true, message: '请选择架构类型', trigger: 'change' }
-  ]
+  architectureCode: [{ max: 64, message: '架构编码长度不能超过64个字符', trigger: 'blur' }],
+  architectureType: [{ required: true, message: '请选择架构类型', trigger: 'change' }]
 };
 
 // 抽屉标题
@@ -99,13 +111,14 @@ async function loadTreeData() {
     const { data } = await fetchGetArchitectureTreeSelect();
     // 构建树结构：添加根节点作为顶级选项
     // 后端返回字段：id, label, children
-    parentTreeData.value = [{
-      id: 0,
-      label: '根节点',
-      children: data || []
-    }];
-  } catch (error) {
-    console.error('加载架构树失败:', error);
+    parentTreeData.value = [
+      {
+        id: 0,
+        label: '根节点',
+        children: data || []
+      }
+    ];
+  } catch {
     parentTreeData.value = [{ id: 0, label: '根节点', children: [] }];
   } finally {
     treeLoading.value = false;
@@ -116,7 +129,7 @@ async function loadTreeData() {
 function initFormData() {
   // 重置为默认值
   formData.value = getDefaultFormData();
-  
+
   if (props.mode === 'edit' && props.data) {
     const d = props.data;
     formData.value = {
@@ -140,16 +153,16 @@ function initFormData() {
 /** 提交表单（含防抖） */
 async function handleSubmit() {
   if (loading.value) return; // 防止重复提交
-  
+
   try {
     await formRef.value?.validate();
     loading.value = true;
-    
+
     const submitData: Api.Sop.ArchitectureOperateParams = {
       ...formData.value,
       parentId: formData.value.parentId || 0
     };
-    
+
     if (props.mode === 'add') {
       await fetchCreateArchitecture(submitData);
       message.success('新增成功');
@@ -157,7 +170,7 @@ async function handleSubmit() {
       await fetchUpdateArchitecture(submitData);
       message.success('修改成功');
     }
-    
+
     handleClose(true);
   } catch (error) {
     if (error !== false) {
@@ -175,21 +188,19 @@ function handleClose(refresh = false) {
 }
 
 // 监听显示状态
-watch(() => props.visible, (val) => {
-  if (val) {
-    loadTreeData();
-    initFormData();
+watch(
+  () => props.visible,
+  val => {
+    if (val) {
+      loadTreeData();
+      initFormData();
+    }
   }
-});
+);
 </script>
 
 <template>
-  <NDrawer
-    :show="visible"
-    :width="480"
-    :mask-closable="false"
-    @update:show="handleClose"
-  >
+  <NDrawer :show="visible" :width="480" :mask-closable="false" @update:show="handleClose">
     <NDrawerContent :title="drawerTitle" closable>
       <NForm
         ref="formRef"
@@ -216,48 +227,27 @@ watch(() => props.visible, (val) => {
 
         <!-- 架构名称 -->
         <NFormItem label="架构名称" path="architectureName">
-          <NInput
-            v-model:value="formData.architectureName"
-            placeholder="请输入架构名称"
-            maxlength="100"
-            show-count
-          />
+          <NInput v-model:value="formData.architectureName" placeholder="请输入架构名称" maxlength="100" show-count />
         </NFormItem>
 
         <!-- 架构编码 -->
         <NFormItem label="架构编码" path="architectureCode">
-          <NInput
-            v-model:value="formData.architectureCode"
-            placeholder="请输入架构编码（可选）"
-            maxlength="64"
-          />
+          <NInput v-model:value="formData.architectureCode" placeholder="请输入架构编码（可选）" maxlength="64" />
         </NFormItem>
 
         <!-- 架构类型 -->
         <NFormItem label="架构类型" path="architectureType">
-          <NSelect
-            v-model:value="formData.architectureType"
-            :options="typeOptions"
-            placeholder="请选择架构类型"
-          />
+          <NSelect v-model:value="formData.architectureType" :options="typeOptions" placeholder="请选择架构类型" />
         </NFormItem>
 
         <!-- 图标 -->
         <NFormItem label="图标" path="icon">
-          <NInput
-            v-model:value="formData.icon"
-            placeholder="请输入图标名称（可选）"
-            maxlength="100"
-          />
+          <NInput v-model:value="formData.icon" placeholder="请输入图标名称（可选）" maxlength="100" />
         </NFormItem>
 
         <!-- 图标颜色 -->
         <NFormItem label="图标颜色" path="iconColor">
-          <NInput
-            v-model:value="formData.iconColor"
-            placeholder="请输入图标颜色（可选）"
-            maxlength="20"
-          />
+          <NInput v-model:value="formData.iconColor" placeholder="请输入图标颜色（可选）" maxlength="20" />
         </NFormItem>
 
         <!-- 排序 -->
@@ -273,11 +263,7 @@ watch(() => props.visible, (val) => {
 
         <!-- 状态 -->
         <NFormItem label="状态" path="status">
-          <NSelect
-            v-model:value="formData.status"
-            :options="statusOptions"
-            placeholder="请选择状态"
-          />
+          <NSelect v-model:value="formData.status" :options="statusOptions" placeholder="请选择状态" />
         </NFormItem>
 
         <!-- 备注 -->
@@ -297,9 +283,7 @@ watch(() => props.visible, (val) => {
       <template #footer>
         <NSpace justify="end">
           <NButton @click="handleClose(false)">取消</NButton>
-          <NButton type="primary" :loading="loading" @click="handleSubmit">
-            确定
-          </NButton>
+          <NButton type="primary" :loading="loading" @click="handleSubmit">确定</NButton>
         </NSpace>
       </template>
     </NDrawerContent>

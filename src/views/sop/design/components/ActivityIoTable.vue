@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h } from 'vue';
-import { NButton, NDataTable, NInput, NSpace, NPopconfirm } from 'naive-ui';
+import { NButton, NDataTable, NInput, NPopconfirm } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 
 defineOptions({
@@ -9,9 +9,9 @@ defineOptions({
 
 interface Props {
   /** IO数据 */
-  data: Api.Sop.ActivityIoOperateParams[];
+  data?: Api.Sop.ActivityIoOperateParams[];
   /** IO类型 */
-  ioType: 'input' | 'output';
+  ioType?: 'input' | 'output';
   /** 是否只读 */
   readonly?: boolean;
 }
@@ -127,12 +127,7 @@ const columns = computed<DataTableColumns<Api.Sop.ActivityIoOperateParams>>(() =
             onPositiveClick: () => handleDelete(index)
           },
           {
-            trigger: () =>
-              h(
-                NButton,
-                { text: true, type: 'error', size: 'small' },
-                { default: () => '删除' }
-              ),
+            trigger: () => h(NButton, { text: true, type: 'error', size: 'small' }, { default: () => '删除' }),
             default: () => '确定删除吗？'
           }
         )
@@ -143,8 +138,8 @@ const columns = computed<DataTableColumns<Api.Sop.ActivityIoOperateParams>>(() =
 });
 
 /** 表格行Key - 优先使用ioId，否则使用索引 */
-function rowKey(row: Api.Sop.ActivityIoOperateParams, index: number) {
-  return row.ioId ?? `new-${index}`;
+function rowKey(row: Api.Sop.ActivityIoOperateParams): string | number {
+  return row.ioId ?? `new-${props.data.indexOf(row)}`;
 }
 </script>
 
@@ -152,9 +147,7 @@ function rowKey(row: Api.Sop.ActivityIoOperateParams, index: number) {
   <div class="h-full flex flex-col">
     <!-- 工具栏 -->
     <div v-if="!readonly" class="mb-2">
-      <NButton size="small" type="primary" @click="handleAdd">
-        添加{{ title }}
-      </NButton>
+      <NButton size="small" type="primary" @click="handleAdd">添加{{ title }}</NButton>
     </div>
 
     <!-- 表格 -->
@@ -170,8 +163,6 @@ function rowKey(row: Api.Sop.ActivityIoOperateParams, index: number) {
     />
 
     <!-- 空状态 -->
-    <div v-if="data.length === 0 && readonly" class="text-center text-gray-400 py-8">
-      暂无{{ title }}数据
-    </div>
+    <div v-if="data.length === 0 && readonly" class="py-8 text-center text-gray-400">暂无{{ title }}数据</div>
   </div>
 </template>

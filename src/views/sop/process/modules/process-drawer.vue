@@ -1,14 +1,24 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import {
-  NDrawer, NDrawerContent, NForm, NFormItem, NInput, NInputNumber,
-  NSelect, NTreeSelect, NDatePicker, NButton, NSpace, NGrid, NGi,
+  NButton,
+  NDatePicker,
+  NDrawer,
+  NDrawerContent,
+  NForm,
+  NFormItem,
+  NGi,
+  NGrid,
+  NInput,
+  NInputNumber,
+  NSelect,
+  NSpace,
+  NTreeSelect,
   useMessage
 } from 'naive-ui';
 import type { FormInst, FormRules } from 'naive-ui';
 import { fetchCreateProcess, fetchUpdateProcess } from '@/service/api/sop/process';
 import { fetchGetArchitectureTreeSelect } from '@/service/api/sop/architecture';
-import { transformTreeOptions } from '../../utils/tree-utils';
 
 /**
  * 流程新增/编辑抽屉
@@ -18,8 +28,8 @@ defineOptions({
 });
 
 interface Props {
-  visible: boolean;
-  mode: 'add' | 'edit';
+  visible?: boolean;
+  mode?: 'add' | 'edit';
   data?: Api.Sop.Process | null;
 }
 
@@ -31,7 +41,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   'update:visible': [value: boolean];
-  'close': [refresh?: boolean];
+  close: [refresh?: boolean];
 }>();
 
 const message = useMessage();
@@ -42,19 +52,19 @@ const architectureOptions = ref<any[]>([]);
 
 /** 默认表单数据 */
 const getDefaultFormData = () => ({
-  processId: undefined as number | undefined,
-  architectureId: undefined as number | undefined,
+  processId: undefined as CommonType.IdType | undefined,
+  architectureId: undefined as CommonType.IdType | undefined,
   processCode: '',
   processName: '',
   processPurpose: '',
   processScope: '',
-  ownerId: undefined as number | undefined,
-  ownerDeptId: undefined as number | undefined,
-  driveType: 'event' as string,
+  ownerId: undefined as CommonType.IdType | undefined,
+  ownerDeptId: undefined as CommonType.IdType | undefined,
+  driveType: 'event' as Api.Sop.DriveType,
   driveEvent: '',
   driveTimeUnit: 'day' as string,
   driveFrequency: 1,
-  driveReminderId: undefined as number | undefined,
+  driveReminderId: undefined as CommonType.IdType | undefined,
   effectiveDate: null as string | null,
   expiryDate: null as string | null,
   remark: ''
@@ -89,7 +99,7 @@ const rules: FormRules = {
 };
 
 // 抽屉标题
-const drawerTitle = computed(() => props.mode === 'add' ? '新增流程' : '编辑流程');
+const drawerTitle = computed(() => (props.mode === 'add' ? '新增流程' : '编辑流程'));
 
 // 是否显示时间驱动字段
 const showTimeDrive = computed(() => ['time', 'both'].includes(formData.value.driveType));
@@ -99,9 +109,10 @@ async function loadArchitectureTree() {
   treeLoading.value = true;
   try {
     const { data } = await fetchGetArchitectureTreeSelect();
-    architectureOptions.value = transformTreeOptions(data || []);
-  } catch (error) {
-    console.error('加载架构树失败:', error);
+    // 直接使用后端返回的数据结构（id, label, children）
+    architectureOptions.value = data || [];
+  } catch {
+    // 加载失败
   } finally {
     treeLoading.value = false;
   }
@@ -110,23 +121,23 @@ async function loadArchitectureTree() {
 /** 初始化表单 */
 function initFormData() {
   formData.value = getDefaultFormData();
-  
+
   if (props.mode === 'edit' && props.data) {
     const d = props.data;
     formData.value = {
-      processId: d.processId as number,
-      architectureId: d.architectureId as number,
+      processId: d.processId,
+      architectureId: d.architectureId,
       processCode: d.processCode || '',
       processName: d.processName || '',
       processPurpose: d.processPurpose || '',
       processScope: d.processScope || '',
-      ownerId: d.ownerId as number | undefined,
-      ownerDeptId: d.ownerDeptId as number | undefined,
+      ownerId: d.ownerId,
+      ownerDeptId: d.ownerDeptId,
       driveType: d.driveType || 'event',
       driveEvent: d.driveEvent || '',
       driveTimeUnit: d.driveTimeUnit || 'day',
       driveFrequency: d.driveFrequency || 1,
-      driveReminderId: d.driveReminderId as number | undefined,
+      driveReminderId: d.driveReminderId,
       effectiveDate: d.effectiveDate || null,
       expiryDate: d.expiryDate || null,
       remark: d.remark || ''
@@ -137,13 +148,13 @@ function initFormData() {
 /** 提交 */
 async function handleSubmit() {
   if (loading.value) return;
-  
+
   try {
     await formRef.value?.validate();
     loading.value = true;
-    
+
     const submitData: Api.Sop.ProcessOperateParams = { ...formData.value };
-    
+
     if (props.mode === 'add') {
       await fetchCreateProcess(submitData);
       message.success('新增成功');
@@ -151,7 +162,7 @@ async function handleSubmit() {
       await fetchUpdateProcess(submitData);
       message.success('修改成功');
     }
-    
+
     handleClose(true);
   } catch (error) {
     if (error !== false) {
@@ -169,12 +180,15 @@ function handleClose(refresh = false) {
 }
 
 // 监听显示状态
-watch(() => props.visible, (val) => {
-  if (val) {
-    loadArchitectureTree();
-    initFormData();
+watch(
+  () => props.visible,
+  val => {
+    if (val) {
+      loadArchitectureTree();
+      initFormData();
+    }
   }
-});
+);
 </script>
 
 <template>
@@ -194,6 +208,9 @@ watch(() => props.visible, (val) => {
             v-model:value="formData.architectureId"
             :options="architectureOptions"
             :loading="treeLoading"
+            key-field="id"
+            label-field="label"
+            children-field="children"
             placeholder="请选择所属架构"
             clearable
             default-expand-all
@@ -248,19 +265,38 @@ watch(() => props.visible, (val) => {
         <NGrid :cols="2" :x-gap="12">
           <NGi>
             <NFormItem label="生效日期" path="effectiveDate">
-              <NDatePicker v-model:formatted-value="formData.effectiveDate" type="date" value-format="yyyy-MM-dd" clearable class="w-full" />
+              <NDatePicker
+                v-model:formatted-value="formData.effectiveDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                clearable
+                class="w-full"
+              />
             </NFormItem>
           </NGi>
           <NGi>
             <NFormItem label="失效日期" path="expiryDate">
-              <NDatePicker v-model:formatted-value="formData.expiryDate" type="date" value-format="yyyy-MM-dd" clearable class="w-full" />
+              <NDatePicker
+                v-model:formatted-value="formData.expiryDate"
+                type="date"
+                value-format="yyyy-MM-dd"
+                clearable
+                class="w-full"
+              />
             </NFormItem>
           </NGi>
         </NGrid>
 
         <!-- 备注 -->
         <NFormItem label="备注" path="remark">
-          <NInput v-model:value="formData.remark" type="textarea" placeholder="请输入备注" :rows="2" maxlength="500" show-count />
+          <NInput
+            v-model:value="formData.remark"
+            type="textarea"
+            placeholder="请输入备注"
+            :rows="2"
+            maxlength="500"
+            show-count
+          />
         </NFormItem>
       </NForm>
 

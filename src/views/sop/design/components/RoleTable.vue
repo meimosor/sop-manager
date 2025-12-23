@@ -1,6 +1,6 @@
-<script setup lang="ts">
+<script setup lang="tsx">
 import { computed, h } from 'vue';
-import { NButton, NDataTable, NSpace, NTag, NPopconfirm, NColorPicker } from 'naive-ui';
+import { NButton, NColorPicker, NDataTable, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 
 defineOptions({
@@ -9,7 +9,7 @@ defineOptions({
 
 interface Props {
   /** 角色列表 */
-  roles: Api.Sop.ProcessRole[];
+  roles?: Api.Sop.ProcessRole[];
   /** 是否只读 */
   readonly?: boolean;
 }
@@ -113,12 +113,7 @@ const columns = computed<DataTableColumns<Api.Sop.ProcessRole>>(() => {
       align: 'center',
       render: row => (
         <NSpace justify="center" size="small">
-          <NButton
-            text
-            type="primary"
-            size="small"
-            onClick={() => emit('edit', row)}
-          >
+          <NButton text type="primary" size="small" onClick={() => emit('edit', row)}>
             编辑
           </NButton>
           <NPopconfirm onPositiveClick={() => emit('delete', row.roleId)}>

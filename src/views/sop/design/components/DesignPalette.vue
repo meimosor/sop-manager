@@ -4,18 +4,21 @@
  * @description 展示可拖拽的图形元素，使用 X6 官方 Dnd 插件实现拖拽
  */
 import { ref } from 'vue';
-import { paletteConfig, type PaletteItem } from '../config/paletteConfig';
+import { type PaletteItem, paletteConfig } from '../config/paletteConfig';
 
 /** Props 定义 */
 const props = defineProps<{
   /** 开始拖拽的回调函数 */
-  onStartDrag: (e: MouseEvent, nodeConfig: {
-    shape: string;
-    width: number;
-    height: number;
-    label?: string;
-    data?: Record<string, any>;
-  }) => void;
+  onStartDrag: (
+    e: MouseEvent,
+    nodeConfig: {
+      shape: string;
+      width: number;
+      height: number;
+      label?: string;
+      data?: Record<string, any>;
+    }
+  ) => void;
 }>();
 
 /** 展开的分类 */
@@ -128,14 +131,22 @@ const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
   align-items: center;
   padding: 0 16px;
   border-bottom: 1px solid var(--n-border-color);
-  .title { font-weight: 500; font-size: 14px; }
+  .title {
+    font-weight: 500;
+    font-size: 14px;
+  }
 }
-.palette-content { flex: 1; overflow: hidden; }
+.palette-content {
+  flex: 1;
+  overflow: hidden;
+}
 .category-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  .category-icon { font-size: 16px; }
+  .category-icon {
+    font-size: 16px;
+  }
 }
 .palette-items {
   display: flex;
@@ -157,7 +168,9 @@ const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
     border-color: var(--primary-color);
     background-color: var(--primary-color-hover);
   }
-  &:active { cursor: grabbing; }
+  &:active {
+    cursor: grabbing;
+  }
 }
 .item-icon {
   width: 32px;
@@ -168,8 +181,14 @@ const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
   background-color: var(--n-color-target);
   border-radius: 4px;
 }
-.item-info { flex: 1; overflow: hidden; }
-.item-name { font-size: 13px; color: var(--n-text-color); }
+.item-info {
+  flex: 1;
+  overflow: hidden;
+}
+.item-name {
+  font-size: 13px;
+  color: var(--n-text-color);
+}
 .item-desc {
   font-size: 11px;
   color: var(--n-text-color-3);
@@ -181,6 +200,8 @@ const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
   padding: 8px 16px;
   border-top: 1px solid var(--n-border-color);
   text-align: center;
-  .tip { font-size: 12px; }
+  .tip {
+    font-size: 12px;
+  }
 }
 </style>

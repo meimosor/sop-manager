@@ -45,9 +45,7 @@ declare namespace Api {
     }>;
 
     /** 架构搜索参数 */
-    type ArchitectureSearchParams = CommonType.RecordNullable<
-      Pick<Architecture, 'architectureName' | 'status'>
-    >;
+    type ArchitectureSearchParams = CommonType.RecordNullable<Pick<Architecture, 'architectureName' | 'status'>>;
 
     /** 架构操作参数 */
     type ArchitectureOperateParams = CommonType.RecordNullable<
@@ -165,7 +163,6 @@ declare namespace Api {
       files: ProcessFile[];
       kpis: ProcessKpi[];
     };
-
 
     // ==================== 流程角色 ====================
 
@@ -291,7 +288,6 @@ declare namespace Api {
         | 'orderNum'
       >
     >;
-
 
     // ==================== 活动输入输出 ====================
 

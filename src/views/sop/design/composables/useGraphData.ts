@@ -2,8 +2,8 @@
  * 画布数据管理
  * @description 处理流程图数据的加载、保存和自动保存
  */
-import { ref, type Ref } from 'vue';
-import type { Graph, Cell } from '@antv/x6';
+import { type Ref, ref } from 'vue';
+import type { Graph } from '@antv/x6';
 import { fetchGetProcessFullInfo, fetchSaveProcessGraph } from '@/service/api/sop/process';
 
 /** 图形数据结构 */
@@ -53,8 +53,7 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
         graph.value.centerContent();
         hasUnsavedChanges.value = false;
       }
-    } catch (error) {
-      console.error('加载流程图失败:', error);
+    } catch {
       window.$message?.error('加载流程图失败');
     } finally {
       loading.value = false;
@@ -73,8 +72,8 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
       // 转换为保存格式
       const saveData: GraphData = {
         nodes: graphJson.cells
-          .filter((cell: Cell.Properties) => !cell.source)
-          .map((node: Cell.Properties) => ({
+          .filter((cell: any) => !cell.source)
+          .map((node: any) => ({
             id: node.id,
             shape: node.shape,
             x: node.position?.x,
@@ -87,8 +86,8 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
             parent: node.parent
           })),
         edges: graphJson.cells
-          .filter((cell: Cell.Properties) => cell.source)
-          .map((edge: Cell.Properties) => ({
+          .filter((cell: any) => cell.source)
+          .map((edge: any) => ({
             id: edge.id,
             shape: edge.shape,
             source: edge.source,
@@ -110,8 +109,7 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
         window.$message?.success('保存成功');
       }
       return true;
-    } catch (error) {
-      console.error('保存流程图失败:', error);
+    } catch {
       if (showMessage) {
         window.$message?.error('保存失败');
       }

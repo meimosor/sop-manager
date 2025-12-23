@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useMessage } from 'naive-ui';
 import type { DataTableColumn } from 'naive-ui';
-import { fetchDocumentData, downloadDocumentWord } from '@/service/api/sop/document';
+import { downloadDocumentWord, fetchDocumentData } from '@/service/api/sop/document';
 
 /**
  * SOP流程文档页面
@@ -31,10 +31,7 @@ const hasFiles = computed(() => {
   if (!documentData.value?.files) return false;
   const { templates, guides, records, specs } = documentData.value.files;
   return (
-    (templates?.length || 0) > 0 ||
-    (guides?.length || 0) > 0 ||
-    (records?.length || 0) > 0 ||
-    (specs?.length || 0) > 0
+    (templates?.length || 0) > 0 || (guides?.length || 0) > 0 || (records?.length || 0) > 0 || (specs?.length || 0) > 0
   );
 });
 
@@ -89,7 +86,7 @@ async function loadDocumentData() {
     if (!error && data) {
       documentData.value = data;
     }
-  } catch (e) {
+  } catch {
     message.error('加载文档数据失败');
   } finally {
     loading.value = false;
@@ -108,7 +105,7 @@ async function handleExportWord() {
     } else {
       message.error('导出失败');
     }
-  } catch (e) {
+  } catch {
     message.error('导出失败');
   } finally {
     exporting.value = false;
@@ -194,7 +191,10 @@ onMounted(() => {
           <div class="section-title">3. 驱动规则</div>
           <div class="section-content">
             <template v-if="documentData.driveRule">
-              <p><strong>驱动类型：</strong>{{ documentData.driveRule.driveTypeName }}</p>
+              <p>
+                <strong>驱动类型：</strong>
+                {{ documentData.driveRule.driveTypeName }}
+              </p>
               <p v-if="documentData.driveRule.description">{{ documentData.driveRule.description }}</p>
             </template>
             <template v-else>无</template>

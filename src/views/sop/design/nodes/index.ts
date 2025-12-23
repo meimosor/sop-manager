@@ -211,7 +211,15 @@ const nodeConfigs: Record<string, NodeConfig> = {
     height: 400,
     attrs: {
       body: { fill: '#f0f0f0', stroke: '#d9d9d9', strokeWidth: 1 },
-      label: { fontSize: 12, fill: '#8c8c8c', textAnchor: 'middle', textVerticalAnchor: 'middle', refX: 0.5, refY: 0.5, transform: 'rotate(-90)' }
+      label: {
+        fontSize: 12,
+        fill: '#8c8c8c',
+        textAnchor: 'middle',
+        textVerticalAnchor: 'middle',
+        refX: 0.5,
+        refY: 0.5,
+        transform: 'rotate(-90)'
+      }
     }
   },
   'sop-swimlane': {

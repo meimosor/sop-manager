@@ -1,6 +1,6 @@
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { NButton, NDataTable, NSpace, NTag, NPopconfirm } from 'naive-ui';
+<script setup lang="tsx">
+import { computed } from 'vue';
+import { NButton, NDataTable, NPopconfirm, NSpace, NTag } from 'naive-ui';
 import type { DataTableColumns } from 'naive-ui';
 
 defineOptions({
@@ -9,9 +9,9 @@ defineOptions({
 
 interface Props {
   /** 活动列表 */
-  activities: Api.Sop.ProcessActivity[];
+  activities?: Api.Sop.ProcessActivity[];
   /** 角色列表（用于显示角色名称） */
-  roles: Api.Sop.ProcessRole[];
+  roles?: Api.Sop.ProcessRole[];
   /** 是否只读 */
   readonly?: boolean;
 }
@@ -91,7 +91,11 @@ const columns = computed<DataTableColumns<Api.Sop.ProcessActivity>>(() => {
       align: 'center',
       render: row => {
         if (row.isKcp === '1') {
-          return <NTag type="warning" size="small">是</NTag>;
+          return (
+            <NTag type="warning" size="small">
+              是
+            </NTag>
+          );
         }
         return <NTag size="small">否</NTag>;
       }
@@ -108,21 +112,11 @@ const columns = computed<DataTableColumns<Api.Sop.ProcessActivity>>(() => {
       render: row => (
         <NSpace justify="center" size="small">
           {row.nodeId && (
-            <NButton
-              text
-              type="info"
-              size="small"
-              onClick={() => emit('locate', row.nodeId!)}
-            >
+            <NButton text type="info" size="small" onClick={() => emit('locate', row.nodeId!)}>
               定位
             </NButton>
           )}
-          <NButton
-            text
-            type="primary"
-            size="small"
-            onClick={() => emit('edit', row)}
-          >
+          <NButton text type="primary" size="small" onClick={() => emit('edit', row)}>
             编辑
           </NButton>
           <NPopconfirm onPositiveClick={() => emit('delete', row.activityId)}>

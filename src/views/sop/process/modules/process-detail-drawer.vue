@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import {
-  NDrawer, NDrawerContent, NSpin, NTabs, NTabPane,
-  NDescriptions, NDescriptionsItem, NEmpty, useMessage
+  NDescriptions,
+  NDescriptionsItem,
+  NDrawer,
+  NDrawerContent,
+  NEmpty,
+  NSpin,
+  NTabPane,
+  NTabs,
+  useMessage
 } from 'naive-ui';
 import { fetchGetProcessFullInfo } from '@/service/api/sop/process';
 
@@ -14,7 +21,7 @@ defineOptions({
 });
 
 interface Props {
-  visible: boolean;
+  visible?: boolean;
   processId?: CommonType.IdType;
 }
 
@@ -34,13 +41,12 @@ const detailData = ref<Api.Sop.ProcessFullInfo | null>(null);
 /** 加载详情数据 */
 async function loadDetail() {
   if (!props.processId) return;
-  
+
   loading.value = true;
   try {
     const { data } = await fetchGetProcessFullInfo(props.processId);
     detailData.value = data || null;
-  } catch (error) {
-    console.error('加载流程详情失败:', error);
+  } catch {
     message.error('加载流程详情失败');
   } finally {
     loading.value = false;
@@ -53,13 +59,16 @@ function handleClose() {
 }
 
 // 监听显示状态
-watch(() => props.visible, (val) => {
-  if (val && props.processId) {
-    loadDetail();
-  } else {
-    detailData.value = null;
+watch(
+  () => props.visible,
+  val => {
+    if (val && props.processId) {
+      loadDetail();
+    } else {
+      detailData.value = null;
+    }
   }
-});
+);
 </script>
 
 <template>

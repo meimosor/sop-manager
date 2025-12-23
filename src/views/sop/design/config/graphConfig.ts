@@ -2,7 +2,6 @@
  * AntV X6 v3 画布配置
  * @description 流程设计器画布基础配置，符合 X6 v3 API 规范
  */
-import type { Graph } from '@antv/x6';
 
 // ==================== 类型定义 ====================
 
@@ -66,12 +65,7 @@ export const portConfig = {
       }
     }
   },
-  items: [
-    { group: 'top' },
-    { group: 'right' },
-    { group: 'bottom' },
-    { group: 'left' }
-  ]
+  items: [{ group: 'top' }, { group: 'right' }, { group: 'bottom' }, { group: 'left' }]
 };
 
 // ==================== 画布基础配置 ====================

@@ -37,7 +37,7 @@ export function fetchFavoriteProcesses() {
  * @param processId 流程ID
  */
 export function addFavorite(processId: CommonType.IdType) {
-  return request<void>({
+  return request<null>({
     url: `/sop/portal/favorite/${processId}`,
     method: 'post'
   });
@@ -48,7 +48,7 @@ export function addFavorite(processId: CommonType.IdType) {
  * @param processId 流程ID
  */
 export function removeFavorite(processId: CommonType.IdType) {
-  return request<void>({
+  return request<null>({
     url: `/sop/portal/favorite/${processId}`,
     method: 'delete'
   });
@@ -70,7 +70,7 @@ export function checkFavorite(processId: CommonType.IdType) {
  * @param processId 流程ID
  */
 export function recordAccess(processId: CommonType.IdType) {
-  return request<void>({
+  return request<null>({
     url: `/sop/portal/access/${processId}`,
     method: 'post'
   });

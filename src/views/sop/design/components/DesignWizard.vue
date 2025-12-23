@@ -6,7 +6,7 @@
 import { ref } from 'vue';
 
 const emit = defineEmits<{
-  (e: 'step-change', step: number): void;
+  (e: 'stepChange', step: number): void;
   (e: 'submit'): void;
 }>();
 
@@ -22,15 +22,15 @@ const steps = [
 
 const handlePrev = () => {
   if (currentStep.value > 0) {
-    currentStep.value--;
-    emit('step-change', currentStep.value);
+    currentStep.value -= 1;
+    emit('stepChange', currentStep.value);
   }
 };
 
 const handleNext = () => {
   if (currentStep.value < steps.length - 1) {
-    currentStep.value++;
-    emit('step-change', currentStep.value);
+    currentStep.value += 1;
+    emit('stepChange', currentStep.value);
   }
 };
 
@@ -40,7 +40,7 @@ const handleSubmit = () => {
 
 const goToStep = (step: number) => {
   currentStep.value = step;
-  emit('step-change', step);
+  emit('stepChange', step);
 };
 </script>
 
