@@ -213,10 +213,17 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 .sop-design {
-  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: #f0f2f5;
+  z-index: 1000;
 }
 .design-header {
   height: 48px;

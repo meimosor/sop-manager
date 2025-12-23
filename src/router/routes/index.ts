@@ -1,4 +1,4 @@
-import type { CustomRoute, ElegantConstRoute, ElegantRoute } from '@elegant-router/types';
+import type { ElegantConstRoute, ElegantRoute } from '@elegant-router/types';
 import { generatedRoutes } from '../elegant/routes';
 import { layouts, views } from '../elegant/imports';
 import { transformElegantRoutesToVueRoutes } from '../elegant/transform';
@@ -8,7 +8,19 @@ import { transformElegantRoutesToVueRoutes } from '../elegant/transform';
  *
  * @link https://github.com/soybeanjs/elegant-router?tab=readme-ov-file#custom-route
  */
-const customRoutes: CustomRoute[] = [];
+const customRoutes = [
+  {
+    name: 'sop_design',
+    path: '/sop/design/:id?',
+    component: 'layout.blank$view.sop_design',
+    props: true,
+    meta: {
+      title: 'sop_design',
+      i18nKey: 'route.sop_design',
+      hideInMenu: true
+    }
+  }
+] as ElegantRoute[];
 
 /** create routes when the auth route mode is static */
 export function createStaticRoutes() {

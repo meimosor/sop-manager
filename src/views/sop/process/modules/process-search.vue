@@ -1,30 +1,25 @@
 <script setup lang="ts">
-import { toRaw } from 'vue';
-import { jsonClone } from '@sa/utils';
+/**
+ * 流程搜索组件
+ * @description 流程列表搜索条件，架构过滤由左侧树控制
+ */
 import { useNaiveForm } from '@/hooks/common/form';
 
 defineOptions({
   name: 'ProcessSearch'
 });
 
-interface Props {
-  architectureOptions: any[];
-}
-
 interface Emits {
   (e: 'search'): void;
 }
 
-defineProps<Props>();
 const emit = defineEmits<Emits>();
 
 const { validate, restoreValidation } = useNaiveForm();
 
 const model = defineModel<Api.Sop.ProcessSearchParams>('model', { required: true });
 
-const defaultModel = jsonClone(toRaw(model.value));
-
-// 状态选项
+/** 状态选项 */
 const statusOptions = [
   { label: '草稿', value: 'draft' },
   { label: '待审批', value: 'pending' },
@@ -32,16 +27,27 @@ const statusOptions = [
   { label: '已归档', value: 'archived' }
 ];
 
+/**
+ * 重置搜索条件（保留 architectureId）
+ */
 function resetModel() {
-  Object.assign(model.value, defaultModel);
+  model.value.processName = null;
+  model.value.processCode = null;
+  model.value.processStatus = null;
 }
 
+/**
+ * 重置并搜索
+ */
 async function reset() {
   await restoreValidation();
   resetModel();
   emit('search');
 }
 
+/**
+ * 执行搜索
+ */
 async function search() {
   await validate();
   emit('search');
@@ -51,24 +57,14 @@ async function search() {
 <template>
   <NCard :bordered="false" size="small" class="card-wrapper">
     <NCollapse>
-      <NCollapseItem title="搜索" name="process-search">
+      <NCollapseItem title="搜索条件" name="process-search">
         <NForm :model="model" label-placement="left" :label-width="80">
           <NGrid responsive="screen" item-responsive>
-            <NFormItemGi span="24 s:12 m:6" label="所属架构" path="architectureId" class="pr-24px">
-              <NTreeSelect
-                v-model:value="model.architectureId"
-                :options="architectureOptions"
-                placeholder="请选择所属架构"
-                clearable
-                key-field="value"
-                label-field="label"
-              />
-            </NFormItemGi>
             <NFormItemGi span="24 s:12 m:6" label="流程名称" path="processName" class="pr-24px">
-              <NInput v-model:value="model.processName" placeholder="请输入流程名称" />
+              <NInput v-model:value="model.processName" placeholder="请输入流程名称" clearable />
             </NFormItemGi>
             <NFormItemGi span="24 s:12 m:6" label="流程编号" path="processCode" class="pr-24px">
-              <NInput v-model:value="model.processCode" placeholder="请输入流程编号" />
+              <NInput v-model:value="model.processCode" placeholder="请输入流程编号" clearable />
             </NFormItemGi>
             <NFormItemGi span="24 s:12 m:6" label="状态" path="processStatus" class="pr-24px">
               <NSelect
@@ -78,7 +74,7 @@ async function search() {
                 clearable
               />
             </NFormItemGi>
-            <NFormItemGi span="24" class="pr-24px">
+            <NFormItemGi span="24 s:12 m:6" class="pr-24px">
               <NSpace class="w-full" justify="end">
                 <NButton @click="reset">
                   <template #icon>

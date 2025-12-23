@@ -62,3 +62,14 @@ export function fetchGetArchitectureTreeSelect() {
     method: 'get'
   });
 }
+
+/**
+ * 获取架构流程混合树
+ * @description 返回架构节点+流程节点的混合树，用于流程管理页面左侧树展示
+ */
+export function fetchGetArchitectureProcessTree() {
+  return request<Api.Sop.ArchitectureProcessTreeNode[]>({
+    url: '/sop/architecture/process-tree',
+    method: 'get'
+  });
+}

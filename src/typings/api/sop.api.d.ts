@@ -65,6 +65,40 @@ declare namespace Api {
       >
     >;
 
+    /** 架构流程混合树节点 */
+    type ArchitectureProcessTreeNode = {
+      /** 节点ID（架构为正数，流程为负数） */
+      id: number;
+      /** 父节点ID */
+      parentId: number;
+      /** 节点名称（兼容 TreeBuildUtils 生成的 label 字段） */
+      name?: string;
+      /** 节点名称（TreeBuildUtils 生成） */
+      label?: string;
+      /** 节点编码 */
+      code: string;
+      /** 节点类型：architecture-架构，process-流程 */
+      nodeType: 'architecture' | 'process';
+      /** 架构类型（仅架构节点） */
+      architectureType?: string;
+      /** 图标 */
+      icon?: string;
+      /** 图标颜色 */
+      iconColor?: string;
+      /** 状态 */
+      status?: string;
+      /** 流程状态（仅流程节点） */
+      processStatus?: string;
+      /** 版本号（仅流程节点） */
+      version?: number;
+      /** 原始ID（真实的架构ID或流程ID） */
+      originalId: number;
+      /** 排序权重 */
+      weight?: number;
+      /** 子节点 */
+      children?: ArchitectureProcessTreeNode[];
+    };
+
     // ==================== 流程定义 ====================
 
     /** 流程状态 */
