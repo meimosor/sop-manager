@@ -4,7 +4,7 @@
  * @version 3.1.3 - X6 v3 版本，插件从主包统一导入
  */
 import { type Ref, onMounted, onUnmounted, ref, watch } from 'vue';
-import { Clipboard, Dnd, Export, Graph, History, Keyboard, MiniMap, Selection, Snapline } from '@antv/x6';
+import { Clipboard, Dnd, Export, Graph, History, Keyboard, MiniMap, Selection, Snapline, Transform } from '@antv/x6';
 import { useThemeStore } from '@/store/modules/theme';
 import {
   backgroundConfig,
@@ -71,13 +71,29 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
           rubberband: true,
           movable: true,
           showNodeSelectionBox: true,
-          showEdgeSelectionBox: true,
+          showEdgeSelectionBox: false, // 禁用默认的矩形选择框，改用自定义样式
           modifiers: 'shift'
         })
       );
 
       // 对齐线插件
       graph.value.use(new Snapline({ enabled: true }));
+
+      // 图形变换插件（调整大小、旋转）
+      graph.value.use(
+        new Transform({
+          resizing: {
+            enabled: true,
+            minWidth: 20,
+            minHeight: 2,
+            orthogonal: true,
+            preserveAspectRatio: false
+          },
+          rotating: {
+            enabled: false
+          }
+        })
+      );
 
       // 快捷键插件
       graph.value.use(new Keyboard({ enabled: true, global: true }));
@@ -167,6 +183,17 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
 
     // 注册快捷键
     registerShortcuts(graph.value);
+
+    // 注册边选中/取消选中事件，实现沿线条轨迹高亮
+    graph.value.on('edge:selected', ({ edge }) => {
+      edge.attr('line/stroke', '#1890ff');
+      edge.attr('line/strokeWidth', 3);
+    });
+
+    graph.value.on('edge:unselected', ({ edge }) => {
+      edge.attr('line/stroke', '#5F95FF');
+      edge.attr('line/strokeWidth', 2);
+    });
 
     isReady.value = true;
   };

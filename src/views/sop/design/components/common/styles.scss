@@ -1,0 +1,309 @@
+/**
+ * 流程设计器公共样式
+ * @description 统一的设计规范和可复用样式
+ */
+
+// ============================================
+// 设计令牌 (Design Tokens)
+// ============================================
+
+// 间距
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 12px;
+$spacing-lg: 16px;
+$spacing-xl: 20px;
+$spacing-xxl: 24px;
+
+// 圆角
+$radius-sm: 4px;
+$radius-md: 6px;
+$radius-lg: 8px;
+$radius-xl: 10px;
+$radius-xxl: 14px;
+
+// 主题色
+$theme-colors: (
+  'primary': #1890ff,
+  'success': #52c41a,
+  'warning': #fa8c16,
+  'error': #f5222d,
+  'purple': #722ed1,
+  'cyan': #13c2c2,
+  'magenta': #eb2f96,
+  'blue': #2f54eb,
+  'lime': #a0d911
+);
+
+// ============================================
+// 空状态样式
+// ============================================
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xxl;
+  margin-bottom: $spacing-md;
+  background-color: var(--n-color-modal);
+  border-radius: $radius-lg;
+  border: 1px dashed var(--n-border-color);
+
+  .empty-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: $radius-xxl;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: $spacing-md;
+  }
+
+  .empty-text {
+    font-size: 14px;
+    color: var(--n-text-color-2);
+    margin-bottom: $spacing-xs;
+  }
+
+  .empty-hint {
+    font-size: 12px;
+    color: var(--n-text-color-3);
+  }
+}
+
+// ============================================
+// 提示信息样式
+// ============================================
+.section-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px $spacing-md;
+  font-size: 12px;
+  color: var(--n-text-color-3);
+  background-color: var(--n-color-modal);
+  border-radius: $radius-md;
+  border: 1px dashed var(--n-border-color);
+
+  :deep(svg) {
+    color: var(--n-primary-color);
+    flex-shrink: 0;
+  }
+}
+
+// ============================================
+// 表单项样式
+// ============================================
+.form-item {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+
+  &.half {
+    flex: 1;
+  }
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: 12px;
+  color: var(--n-text-color-3);
+  padding-left: 2px;
+
+  &.required::after {
+    content: '*';
+    color: #f5222d;
+    margin-left: 2px;
+  }
+
+  :deep(svg) {
+    opacity: 0.7;
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: $spacing-md;
+}
+
+// ============================================
+// 列表项样式
+// ============================================
+.list-item {
+  margin-bottom: 10px;
+  padding: $spacing-md;
+  background-color: var(--n-color-modal);
+  border-radius: $radius-lg;
+  border: 1px solid var(--n-border-color);
+  transition: border-color 0.2s;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:hover {
+    border-color: var(--n-primary-color-hover);
+  }
+}
+
+.list-item-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.list-item-index {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: 11px;
+  font-weight: 600;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-sm;
+}
+
+// ============================================
+// 章节头部样式
+// ============================================
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.section-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-md;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--n-text-color-1);
+}
+
+// ============================================
+// 面板头部样式
+// ============================================
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md $spacing-lg;
+  border-bottom: 1px solid var(--n-border-color);
+  background: linear-gradient(135deg, #fafbfc 0%, #f5f7fa 100%);
+}
+
+.panel-header-left {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.panel-header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-xl;
+  background: linear-gradient(135deg, var(--n-primary-color) 0%, var(--n-primary-color-hover) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.panel-header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.panel-header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--n-text-color-1);
+}
+
+.panel-header-desc {
+  font-size: 12px;
+  color: var(--n-text-color-3);
+}
+
+// 暗色模式
+:global(.dark) {
+  .panel-header {
+    background: linear-gradient(135deg, #1a1a1a 0%, #141414 100%);
+  }
+}
+
+// ============================================
+// 折叠面板样式
+// ============================================
+.collapse-panel {
+  :deep(.n-collapse) {
+    .n-collapse-item {
+      margin-bottom: $spacing-sm;
+      border: 1px solid var(--n-border-color);
+      border-radius: $radius-lg;
+      overflow: hidden;
+      transition: border-color 0.2s;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &:hover {
+        border-color: var(--n-primary-color-hover);
+      }
+    }
+
+    .n-collapse-item__header {
+      padding: $spacing-md 14px;
+      background-color: var(--n-color-modal);
+    }
+
+    .n-collapse-item__content-inner {
+      padding: 14px;
+    }
+  }
+}
+
+// ============================================
+// 输入框图标
+// ============================================
+.input-icon {
+  color: var(--n-text-color-3);
+}
+
+// ============================================
+// 添加按钮
+// ============================================
+.add-btn {
+  margin-top: $spacing-xs;
+}
+
+// ============================================
+// 工具函数 - 生成颜色背景
+// ============================================
+@each $name, $color in $theme-colors {
+  .bg-#{$name} {
+    background-color: #{$color}15;
+    color: $color;
+  }
+
+  .text-#{$name} {
+    color: $color;
+  }
+
+  .border-#{$name} {
+    border-color: #{$color}30;
+  }
+}

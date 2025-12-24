@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * SOP 流程设计器主页面
- * @description 基于 AntV X6 v3 的流程图设计器
- * @version 2.0.0 - 使用官方 Dnd 插件实现拖拽
+ * @description 基于 AntV X6 v3 的流程图设计器，集成设计向导、流程文件、流程属性
+ * @version 3.0.0 - 完整集成设计向导和流程文件/属性模块
  */
 import { computed, onMounted, onUnmounted, ref, toRef } from 'vue';
 import { useRoute } from 'vue-router';
@@ -13,7 +13,11 @@ import DesignToolbar from './components/DesignToolbar.vue';
 import DesignPalette from './components/DesignPalette.vue';
 import DesignCanvas from './components/DesignCanvas.vue';
 import DesignPropertyDrawer from './components/DesignPropertyDrawer.vue';
-import DesignWizard from './components/DesignWizard.vue';
+import DesignWizard from './components/designWizard/index.vue';
+import ProcessFile from './components/processFile/index.vue';
+import ProcessProperty from './components/processProperty/index.vue';
+import type { ProcessFileData } from './components/processFile/types';
+import type { ProcessPropertyData } from './components/processProperty/types';
 
 defineOptions({ name: 'SopDesign' });
 
@@ -49,12 +53,76 @@ const { errors, validate, locateError } = useValidation(graph);
 const selectedNode = ref<any>(null);
 const showValidationModal = ref(false);
 const showPropertyDrawer = ref(false);
+const validationPassed = ref(false);
+
+// 当前向导步骤（用于切换中央区域内容）
+const currentWizardStep = ref('graph');
+
+// 流程文件数据
+const processFileData = ref<ProcessFileData>({
+  purpose: '',
+  scope: '',
+  driveRule: { type: 'event' },
+  terms: [],
+  roleResponsibilities: [],
+  activityDescriptions: [],
+  relatedPolicies: [],
+  relatedFiles: [],
+  kpiIndicators: []
+});
+
+// 流程属性数据
+const processPropertyData = ref<ProcessPropertyData>({
+  processCode: '',
+  processName: '',
+  scope: '',
+  version: 1,
+  status: 'draft',
+  validPeriod: 12,
+  ownerId: '',
+  ownerName: '',
+  ownerDeptId: '',
+  ownerDeptName: '',
+  viewPermissions: []
+});
+
+// 计算属性：是否有流程图数据
+const hasGraphData = computed(() => {
+  if (!graph.value) return false;
+  const nodes = graph.value.getNodes();
+  return nodes.length > 0;
+});
+
+// 计算属性：活动节点数量
+const activityCount = computed(() => {
+  if (!graph.value) return 0;
+  const nodes = graph.value.getNodes();
+  return nodes.filter(n => n.shape?.includes('activity')).length;
+});
 
 // 角色选项（实际应从 API 获取）
 const roleOptions = ref([
   { label: '品控员', value: '1' },
   { label: '车间主任', value: '2' },
   { label: '生产经理', value: '3' }
+]);
+
+// 用户选项（实际应从 API 获取）
+const userOptions = ref([
+  { label: '张三', value: '1' },
+  { label: '李四', value: '2' }
+]);
+
+// 部门选项（实际应从 API 获取）
+const deptOptions = ref([
+  { label: '生产部', value: '1' },
+  { label: '质量部', value: '2' }
+]);
+
+// 岗位选项
+const postOptions = ref([
+  { label: '生产主管', value: '1' },
+  { label: '质检员', value: '2' }
 ]);
 
 /** 处理节点双击 - 打开属性抽屉 */
@@ -71,6 +139,9 @@ const handleSave = async () => {
 /** 处理规范检查 */
 const handleValidate = async () => {
   const result = await validate();
+  const errorCount = result.filter(e => e.type === 'error').length;
+  validationPassed.value = errorCount === 0;
+
   if (result.length > 0) {
     showValidationModal.value = true;
   } else {
@@ -112,8 +183,13 @@ const handleExport = async (type: string) => {
 };
 
 /** 处理步骤变化 */
-const handleStepChange = (_step: number) => {
-  // 步骤变化处理
+const handleStepChange = (step: number, stepKey: string) => {
+  currentWizardStep.value = stepKey;
+};
+
+/** 处理跳转修复 */
+const handleGotoFix = (stepKey: string, _field?: string) => {
+  currentWizardStep.value = stepKey;
 };
 
 /** 处理提交审批 */
@@ -128,6 +204,30 @@ const handleSubmit = async () => {
   if (saved) {
     window.$message?.success('提交审批成功');
   }
+};
+
+/** 处理流程文件变更 */
+const handleFileChange = (data: ProcessFileData) => {
+  processFileData.value = data;
+};
+
+/** 处理流程文件保存 */
+const handleFileSave = async (data: ProcessFileData) => {
+  processFileData.value = data;
+  // TODO: 调用后端接口保存
+  window.$message?.success('流程文件保存成功');
+};
+
+/** 处理流程属性变更 */
+const handlePropertyChange = (data: ProcessPropertyData) => {
+  processPropertyData.value = data;
+};
+
+/** 处理流程属性保存 */
+const handlePropertySave = async (data: ProcessPropertyData) => {
+  processPropertyData.value = data;
+  // TODO: 调用后端接口保存
+  window.$message?.success('流程属性保存成功');
 };
 
 /** 定位错误节点 */
@@ -175,18 +275,76 @@ onUnmounted(() => {
         </div>
         <!-- 设计向导固定在左侧底部 -->
         <div class="design-left-wizard">
-          <DesignWizard @step-change="handleStepChange" @submit="handleSubmit" />
+          <DesignWizard
+            :process-id="processId"
+            :has-graph-data="hasGraphData"
+            :activity-count="activityCount"
+            :file-purpose="processFileData.purpose"
+            :file-scope="processFileData.scope"
+            :property-name="processPropertyData.processName"
+            :property-owner-id="processPropertyData.ownerId"
+            :property-owner-dept-id="processPropertyData.ownerDeptId"
+            :validation-passed="validationPassed"
+            @step-change="handleStepChange"
+            @goto-fix="handleGotoFix"
+            @submit="handleSubmit"
+            @validate="handleValidate"
+          />
         </div>
       </div>
 
-      <!-- 画布区域 -->
+      <!-- 中央区域：根据步骤切换内容 -->
       <div class="design-center">
-        <div v-show="loading" class="loading-overlay">
-          <NSpin description="加载中..." />
+        <!-- 流程图画布 -->
+        <div v-show="currentWizardStep === 'graph'" class="center-content">
+          <div v-show="loading" class="loading-overlay">
+            <NSpin description="加载中..." />
+          </div>
+          <DesignCanvas :graph="graph" @node-dblclick="handleNodeDblClick" />
+          <!-- 小地图容器 -->
+          <div id="minimap-container" class="minimap-container" />
         </div>
-        <DesignCanvas :graph="graph" @node-dblclick="handleNodeDblClick" />
-        <!-- 小地图容器 -->
-        <div id="minimap-container" class="minimap-container" />
+
+        <!-- 流程文件 -->
+        <div v-show="currentWizardStep === 'file'" class="center-content">
+          <ProcessFile
+            :process-id="processId"
+            :initial-data="processFileData"
+            @change="handleFileChange"
+            @save="handleFileSave"
+          />
+        </div>
+
+        <!-- 流程属性 -->
+        <div v-show="currentWizardStep === 'property'" class="center-content">
+          <ProcessProperty
+            :process-id="processId"
+            :initial-data="processPropertyData"
+            :user-options="userOptions"
+            :dept-options="deptOptions"
+            :role-options="roleOptions"
+            :post-options="postOptions"
+            @change="handlePropertyChange"
+            @save="handlePropertySave"
+          />
+        </div>
+
+        <!-- 规范检查（点击时弹窗显示） -->
+        <div v-show="currentWizardStep === 'validation'" class="center-content center-validation">
+          <div class="validation-placeholder">
+            <SvgIcon icon="material-symbols:checklist" :size="64" class="placeholder-icon" />
+            <p>点击"规范检查"步骤查看检查结果</p>
+          </div>
+        </div>
+
+        <!-- 提交审批 -->
+        <div v-show="currentWizardStep === 'submit'" class="center-content center-submit">
+          <div class="submit-placeholder">
+            <SvgIcon icon="material-symbols:send-outline" :size="64" class="placeholder-icon" />
+            <p>准备提交审批</p>
+            <p class="placeholder-tip">请在左侧向导中点击"提交审批"按钮</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -263,6 +421,48 @@ onUnmounted(() => {
   flex: 1;
   overflow: hidden;
   position: relative;
+}
+
+.center-content {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: rgb(var(--container-bg-color));
+}
+
+.center-validation,
+.center-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--n-color);
+}
+
+.validation-placeholder,
+.submit-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--n-text-color-3);
+
+  .placeholder-icon {
+    color: var(--n-primary-color);
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--n-text-color-2);
+  }
+
+  .placeholder-tip {
+    font-size: 13px;
+    color: var(--n-text-color-3);
+  }
 }
 
 .loading-overlay {
