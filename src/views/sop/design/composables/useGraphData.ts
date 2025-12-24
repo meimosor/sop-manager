@@ -17,6 +17,8 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
   const saving = ref(false);
   const lastSaveTime = ref<Date | null>(null);
   const hasUnsavedChanges = ref(false);
+  /** 流程名称 */
+  const processName = ref('');
 
   // 自动保存定时器
   let autoSaveTimer: ReturnType<typeof setInterval> | null = null;
@@ -29,6 +31,10 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
     loading.value = true;
     try {
       const { data } = await fetchGetProcessFullInfo(processId.value);
+      // 保存流程名称
+      if (data?.processName) {
+        processName.value = data.processName;
+      }
       if (data?.graphData) {
         const graphData = JSON.parse(data.graphData) as GraphData;
 
@@ -181,6 +187,7 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
     saving,
     lastSaveTime,
     hasUnsavedChanges,
+    processName,
     loadGraphData,
     saveGraphData,
     startAutoSave,

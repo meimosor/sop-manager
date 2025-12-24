@@ -12,7 +12,7 @@ import { useValidation } from './composables/useValidation';
 import DesignToolbar from './components/DesignToolbar.vue';
 import DesignPalette from './components/DesignPalette.vue';
 import DesignCanvas from './components/DesignCanvas.vue';
-import DesignProperty from './components/DesignProperty.vue';
+import DesignPropertyDrawer from './components/DesignPropertyDrawer.vue';
 import DesignWizard from './components/DesignWizard.vue';
 
 defineOptions({ name: 'SopDesign' });
@@ -31,6 +31,7 @@ const {
   loading,
   saving,
   hasUnsavedChanges,
+  processName,
   loadGraphData,
   saveGraphData,
   startAutoSave,
@@ -47,6 +48,7 @@ const { errors, validate, locateError } = useValidation(graph);
 // 状态
 const selectedNode = ref<any>(null);
 const showValidationModal = ref(false);
+const showPropertyDrawer = ref(false);
 
 // 角色选项（实际应从 API 获取）
 const roleOptions = ref([
@@ -55,9 +57,10 @@ const roleOptions = ref([
   { label: '生产经理', value: '3' }
 ]);
 
-/** 处理节点选中 */
-const handleNodeSelected = (node: any) => {
+/** 处理节点双击 - 打开属性抽屉 */
+const handleNodeDblClick = (node: any) => {
   selectedNode.value = node;
+  showPropertyDrawer.value = true;
 };
 
 /** 处理保存 */
@@ -156,6 +159,7 @@ onUnmounted(() => {
         :graph="graph"
         :saving="saving"
         :has-unsaved-changes="hasUnsavedChanges"
+        :process-name="processName"
         @save="handleSave"
         @validate="handleValidate"
         @export="handleExport"
@@ -164,30 +168,34 @@ onUnmounted(() => {
 
     <!-- 主体区域 -->
     <div class="design-body">
-      <!-- 左侧元素面板 -->
+      <!-- 左侧区域：元素面板 + 设计向导 -->
       <div class="design-left">
-        <DesignPalette :on-start-drag="startDrag" />
+        <div class="design-left-palette">
+          <DesignPalette :on-start-drag="startDrag" />
+        </div>
+        <!-- 设计向导固定在左侧底部 -->
+        <div class="design-left-wizard">
+          <DesignWizard @step-change="handleStepChange" @submit="handleSubmit" />
+        </div>
       </div>
 
-      <!-- 中间画布区域 -->
+      <!-- 画布区域 -->
       <div class="design-center">
-        <NSpin :show="loading" description="加载中...">
-          <DesignCanvas :graph="graph" @node-selected="handleNodeSelected" />
-          <!-- 小地图容器 -->
-          <div id="minimap-container" class="minimap-container" />
-        </NSpin>
-      </div>
-
-      <!-- 右侧属性面板 -->
-      <div class="design-right">
-        <DesignProperty :selected-node="selectedNode" :role-options="roleOptions" />
+        <div v-show="loading" class="loading-overlay">
+          <NSpin description="加载中..." />
+        </div>
+        <DesignCanvas :graph="graph" @node-dblclick="handleNodeDblClick" />
+        <!-- 小地图容器 -->
+        <div id="minimap-container" class="minimap-container" />
       </div>
     </div>
 
-    <!-- 底部设计向导 -->
-    <div class="design-footer">
-      <DesignWizard @step-change="handleStepChange" @submit="handleSubmit" />
-    </div>
+    <!-- 属性编辑抽屉 -->
+    <DesignPropertyDrawer
+      v-model:visible="showPropertyDrawer"
+      :selected-node="selectedNode"
+      :role-options="roleOptions"
+    />
 
     <!-- 校验结果弹窗 -->
     <NModal v-model:show="showValidationModal" preset="card" title="规范检查结果" style="width: 500px">
@@ -222,13 +230,13 @@ onUnmounted(() => {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #f0f2f5;
+  background-color: rgb(var(--layout-bg-color));
   z-index: 1000;
 }
 .design-header {
   height: 48px;
   flex-shrink: 0;
-  border-bottom: 1px solid var(--n-border-color);
+  border-bottom: 1px solid #e0e0e0;
 }
 .design-body {
   flex: 1;
@@ -236,7 +244,19 @@ onUnmounted(() => {
   overflow: hidden;
 }
 .design-left {
-  width: 260px;
+  width: 220px;
+  flex-shrink: 0;
+  border-right: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+}
+
+.design-left-palette {
+  flex: 1;
+  overflow: hidden;
+}
+
+.design-left-wizard {
   flex-shrink: 0;
 }
 .design-center {
@@ -244,24 +264,46 @@ onUnmounted(() => {
   overflow: hidden;
   position: relative;
 }
-.design-right {
-  width: 300px;
-  flex-shrink: 0;
+
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(var(--container-bg-color), 0.7);
+  z-index: 100;
 }
-.design-footer {
-  height: 64px;
-  flex-shrink: 0;
+
+// 暗黑模式边框颜色
+:global(.dark) {
+  .design-header {
+    border-bottom-color: #3a3a3a;
+  }
+  .design-left {
+    border-right-color: #3a3a3a;
+  }
 }
+
 .minimap-container {
   position: absolute;
   right: 16px;
   bottom: 16px;
   width: 200px;
   height: 150px;
-  background-color: #fff;
+  background-color: rgb(var(--container-bg-color));
   border: 1px solid var(--n-border-color);
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 10;
+  overflow: hidden;
+}
+
+// 暗黑模式下小地图阴影调整
+:global(.dark) .minimap-container {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 </style>

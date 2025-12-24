@@ -84,26 +84,46 @@ export const graphConfig = {
   scaling: {
     min: 0.5,
     max: 2
+  },
+  // 启用画布拖拽平移（替代 Scroller）
+  panning: {
+    enabled: true,
+    modifiers: ['ctrl', 'meta'] as ModifierKey[]
   }
-  // 注意：使用 Scroller 插件时不需要配置 panning
 };
 
 /**
- * 网格配置
- * @description 双层网格，主网格 + 次网格
+ * 获取网格颜色
+ * @param isDark 是否为暗黑模式
+ * @returns 网格颜色值
  */
-export const gridConfig = {
-  visible: true,
-  type: 'doubleMesh' as const,
-  args: [
-    { color: '#eee', thickness: 1 },
-    { color: '#ddd', thickness: 1, factor: 4 }
-  ]
-};
+export function getGridColor(isDark: boolean): string {
+  return isDark ? '#3a3a3a' : '#c0c0c0';
+}
 
-/** 背景配置 */
+/**
+ * 获取网格配置
+ * @param isDark 是否为暗黑模式
+ * @description 点状网格，更简洁专业
+ */
+export function getGridConfig(isDark = false) {
+  return {
+    visible: true,
+    type: 'dot' as const,
+    size: 20,
+    args: {
+      color: getGridColor(isDark),
+      thickness: 1
+    }
+  };
+}
+
+/** 默认网格配置（明亮模式） */
+export const gridConfig = getGridConfig(false);
+
+/** 背景配置 - 使用透明色，由容器控制背景 */
 export const backgroundConfig = {
-  color: '#f8f9fa'
+  color: 'transparent'
 };
 
 /**
@@ -226,8 +246,9 @@ export const minimapConfig = {
 /**
  * Dnd 拖拽配置
  * @description 用于元素面板拖拽到画布
+ * @note 使用 Scroller 插件时，scaled 应设为 true 以正确计算位置
  */
 export const dndConfig = {
-  scaled: false,
+  scaled: true,
   animation: true
 };

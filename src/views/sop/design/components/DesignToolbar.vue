@@ -10,6 +10,7 @@ const props = defineProps<{
   graph: Graph | null;
   saving?: boolean;
   hasUnsavedChanges?: boolean;
+  processName?: string;
 }>();
 
 const emit = defineEmits<{
@@ -104,7 +105,14 @@ watch(
 
 <template>
   <div class="design-toolbar">
-    <!-- 左侧：文件操作 -->
+    <!-- 左侧：流程名称 -->
+    <div class="toolbar-title">
+      <span class="process-name">{{ processName || '流程设计' }}</span>
+    </div>
+
+    <NDivider vertical />
+
+    <!-- 文件操作 -->
     <div class="toolbar-group">
       <NTooltip>
         <template #trigger>
@@ -287,8 +295,23 @@ watch(
   display: flex;
   align-items: center;
   padding: 0 16px;
-  background-color: #fff;
+  background-color: rgb(var(--container-bg-color));
   gap: 8px;
+}
+
+.toolbar-title {
+  display: flex;
+  align-items: center;
+
+  .process-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--n-text-color);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .toolbar-group {

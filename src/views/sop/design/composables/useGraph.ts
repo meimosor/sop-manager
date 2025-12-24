@@ -3,16 +3,17 @@
  * @description 封装 AntV X6 v3 画布的初始化、插件注册和生命周期管理
  * @version 3.1.3 - X6 v3 版本，插件从主包统一导入
  */
-import { type Ref, onMounted, onUnmounted, ref } from 'vue';
-import { Clipboard, Dnd, Export, Graph, History, Keyboard, MiniMap, Scroller, Selection, Snapline } from '@antv/x6';
+import { type Ref, onMounted, onUnmounted, ref, watch } from 'vue';
+import { Clipboard, Dnd, Export, Graph, History, Keyboard, MiniMap, Selection, Snapline } from '@antv/x6';
+import { useThemeStore } from '@/store/modules/theme';
 import {
   backgroundConfig,
   connectingConfig,
   defaultEdgeStyle,
   dndConfig,
   embeddingConfig,
+  getGridConfig,
   graphConfig,
-  gridConfig,
   highlightingConfig,
   minimapConfig,
   mousewheelConfig
@@ -38,6 +39,8 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
   const dnd = ref<Dnd | null>(null) as Ref<Dnd | null>;
   /** 画布是否就绪 */
   const isReady = ref(false);
+  /** 主题 store */
+  const themeStore = useThemeStore();
 
   /**
    * 初始化画布
@@ -85,8 +88,9 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
       // 历史记录插件
       graph.value.use(new History({ enabled: true, stackSize: 50 }));
 
-      // 滚动画布插件
-      graph.value.use(new Scroller({ enabled: true, pannable: true, pageVisible: false, pageBreak: false }));
+      // 注意：暂时禁用 Scroller 插件以测试 Dnd 功能
+      // 使用画布内置的 panning 代替
+      // graph.value.use(new Scroller({ enabled: true, pannable: true, pageVisible: false, pageBreak: false }));
 
       // 导出插件
       graph.value.use(new Export());
@@ -103,6 +107,7 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
     // 初始化 Dnd 拖拽函数
     const initDnd = () => {
       if (!graph.value) return;
+
       dnd.value = new Dnd({
         target: graph.value,
         ...dndConfig,
@@ -114,11 +119,13 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
     // 创建画布实例
     graph.value = new Graph({
       container,
-      ...graphConfig,
+      interacting: graphConfig.interacting,
+      scaling: graphConfig.scaling,
+      panning: graphConfig.panning,
       width: container.offsetWidth,
       height: container.offsetHeight,
       autoResize: true,
-      grid: gridConfig,
+      grid: getGridConfig(themeStore.darkMode),
       background: backgroundConfig,
       mousewheel: mousewheelConfig,
       connecting: {
@@ -179,7 +186,17 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
       data?: Record<string, any>;
     }
   ) => {
-    if (!graph.value || !dnd.value) return;
+    // 调试日志
+    console.log('[useGraph] startDrag called', { graph: Boolean(graph.value), dnd: Boolean(dnd.value), nodeConfig });
+
+    if (!graph.value) {
+      console.warn('[useGraph] startDrag: graph is null, 画布未初始化');
+      return;
+    }
+    if (!dnd.value) {
+      console.warn('[useGraph] startDrag: dnd is null, Dnd 插件未初始化');
+      return;
+    }
 
     const node = graph.value.createNode({
       shape: nodeConfig.shape,
@@ -189,6 +206,7 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
       data: nodeConfig.data
     });
 
+    console.log('[useGraph] startDrag: starting dnd with node', node);
     dnd.value.start(node, e);
   };
 
@@ -321,6 +339,16 @@ export function useGraph(containerId: string, minimapContainerId?: string) {
   onMounted(() => {
     initGraph();
   });
+
+  // 监听主题变化，更新网格颜色
+  watch(
+    () => themeStore.darkMode,
+    isDark => {
+      if (graph.value) {
+        graph.value.drawGrid(getGridConfig(isDark));
+      }
+    }
+  );
 
   onUnmounted(() => {
     disposeGraph();

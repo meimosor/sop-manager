@@ -19,7 +19,7 @@ interface NodeConfig {
 
 /** 节点配置映射 */
 const nodeConfigs: Record<string, NodeConfig> = {
-  // 活动类节点
+  // ==================== 活动类节点 ====================
   'sop-activity': {
     inherit: 'rect',
     width: 120,
@@ -32,35 +32,26 @@ const nodeConfigs: Record<string, NodeConfig> = {
   },
   'sop-decision': {
     inherit: 'polygon',
-    width: 80,
-    height: 80,
+    width: 60,
+    height: 60,
     attrs: {
-      body: { fill: '#fff1f0', stroke: '#ff4d4f', strokeWidth: 2, refPoints: '0,0.5 0.5,0 1,0.5 0.5,1' },
-      label: { fontSize: 12, fill: '#333' }
-    },
-    ports: portConfig
-  },
-  'sop-review': {
-    inherit: 'polygon',
-    width: 80,
-    height: 80,
-    attrs: {
-      body: { fill: '#f6ffed', stroke: '#52c41a', strokeWidth: 2, refPoints: '0,0.5 0.5,0 1,0.5 0.5,1' },
-      label: { fontSize: 12, fill: '#333' }
+      body: { fill: '#ff4d4f', stroke: '#cf1322', strokeWidth: 2, refPoints: '0.5,0 1,0.5 0.5,1 0,0.5' },
+      label: { fontSize: 12, fill: '#fff' }
     },
     ports: portConfig
   },
   'sop-system': {
     inherit: 'rect',
-    width: 80,
-    height: 100,
+    width: 100,
+    height: 60,
     attrs: {
       body: { fill: '#f0f5ff', stroke: '#2f54eb', strokeWidth: 2, rx: 4, ry: 4 },
       label: { fontSize: 11, fill: '#333' }
     },
     ports: portConfig
   },
-  // 角色类节点
+
+  // ==================== 角色类节点 ====================
   'sop-role': {
     inherit: 'rect',
     width: 100,
@@ -81,6 +72,16 @@ const nodeConfigs: Record<string, NodeConfig> = {
     },
     ports: portConfig
   },
+  'sop-public-role': {
+    inherit: 'rect',
+    width: 100,
+    height: 40,
+    attrs: {
+      body: { fill: '#f9f0ff', stroke: '#722ed1', strokeWidth: 2, rx: 4, ry: 4 },
+      label: { fontSize: 12, fill: '#333' }
+    },
+    ports: portConfig
+  },
   'sop-customer': {
     inherit: 'rect',
     width: 100,
@@ -91,137 +92,208 @@ const nodeConfigs: Record<string, NodeConfig> = {
     },
     ports: portConfig
   },
-  // 控制类节点
-  'sop-xor': {
-    inherit: 'circle',
-    width: 50,
-    height: 50,
-    attrs: {
-      body: { fill: '#fff', stroke: '#faad14', strokeWidth: 2 },
-      label: { text: 'XOR', fontSize: 10, fontWeight: 'bold', fill: '#faad14' }
-    },
-    ports: portConfig
-  },
-  'sop-and': {
-    inherit: 'circle',
-    width: 50,
-    height: 50,
-    attrs: {
-      body: { fill: '#fff', stroke: '#52c41a', strokeWidth: 2 },
-      label: { text: 'AND', fontSize: 10, fontWeight: 'bold', fill: '#52c41a' }
-    },
-    ports: portConfig
-  },
-  'sop-or': {
-    inherit: 'circle',
-    width: 50,
-    height: 50,
-    attrs: {
-      body: { fill: '#fff', stroke: '#1890ff', strokeWidth: 2 },
-      label: { text: 'OR', fontSize: 10, fontWeight: 'bold', fill: '#1890ff' }
-    },
-    ports: portConfig
-  },
-  // 结构类节点
-  'sop-start': {
-    inherit: 'circle',
-    width: 60,
-    height: 60,
-    attrs: {
-      body: { fill: '#52c41a', stroke: '#389e0d', strokeWidth: 2 },
-      label: { text: '开始', fontSize: 12, fill: '#fff' }
-    },
-    ports: portConfig
-  },
-  'sop-end': {
-    inherit: 'circle',
-    width: 60,
-    height: 60,
-    attrs: {
-      body: { fill: '#ff4d4f', stroke: '#cf1322', strokeWidth: 2 },
-      label: { text: '结束', fontSize: 12, fill: '#fff' }
-    },
-    ports: portConfig
-  },
-  // 标识类节点
-  'sop-kcp': {
-    inherit: 'circle',
-    width: 30,
-    height: 30,
-    attrs: {
-      body: { fill: '#ff4d4f', stroke: '#cf1322', strokeWidth: 1 },
-      label: { text: 'K', fontSize: 12, fontWeight: 'bold', fill: '#fff' }
-    },
-    ports: portConfig
-  },
-  'sop-return-in': {
-    inherit: 'circle',
-    width: 30,
-    height: 30,
-    attrs: {
-      body: { fill: '#faad14', stroke: '#d48806', strokeWidth: 1 },
-      label: { text: '↓', fontSize: 16, fill: '#fff' }
-    },
-    ports: portConfig
-  },
-  'sop-return-out': {
-    inherit: 'circle',
-    width: 30,
-    height: 30,
-    attrs: {
-      body: { fill: '#faad14', stroke: '#d48806', strokeWidth: 1 },
-      label: { text: '↑', fontSize: 16, fill: '#fff' }
-    },
-    ports: portConfig
-  },
-  // 辅助类节点
+
+  // ==================== 文档类节点 ====================
   'sop-document': {
     inherit: 'rect',
     width: 100,
     height: 60,
     attrs: {
-      body: { fill: '#f5f5f5', stroke: '#8c8c8c', strokeWidth: 1, rx: 2, ry: 2 },
+      body: { fill: '#fffbe6', stroke: '#faad14', strokeWidth: 2, rx: 2, ry: 2 },
       label: { fontSize: 11, fill: '#333' }
     },
     ports: portConfig
   },
+
+  // ==================== 控制类节点 ====================
+  'sop-xor': {
+    inherit: 'circle',
+    width: 40,
+    height: 40,
+    attrs: {
+      body: { fill: '#fff', stroke: '#faad14', strokeWidth: 2 },
+      label: { text: 'XOR', fontSize: 9, fontWeight: 'bold', fill: '#faad14' }
+    },
+    ports: portConfig
+  },
+  'sop-and': {
+    inherit: 'circle',
+    width: 40,
+    height: 40,
+    attrs: {
+      body: { fill: '#fff', stroke: '#52c41a', strokeWidth: 2 },
+      label: { text: 'AND', fontSize: 9, fontWeight: 'bold', fill: '#52c41a' }
+    },
+    ports: portConfig
+  },
+  'sop-or': {
+    inherit: 'circle',
+    width: 40,
+    height: 40,
+    attrs: {
+      body: { fill: '#fff', stroke: '#1890ff', strokeWidth: 2 },
+      label: { text: 'OR', fontSize: 9, fontWeight: 'bold', fill: '#1890ff' }
+    },
+    ports: portConfig
+  },
+
+  // ==================== 分割线 ====================
+  'sop-vline': {
+    inherit: 'rect',
+    width: 4,
+    height: 200,
+    attrs: {
+      body: { fill: '#d9d9d9', stroke: 'none' },
+      label: { fontSize: 0 }
+    }
+  },
+  'sop-hline': {
+    inherit: 'rect',
+    width: 200,
+    height: 4,
+    attrs: {
+      body: { fill: '#d9d9d9', stroke: 'none' },
+      label: { fontSize: 0 }
+    }
+  },
+  'sop-line-h': {
+    inherit: 'rect',
+    width: 100,
+    height: 2,
+    attrs: {
+      body: { fill: '#595959', stroke: 'none' },
+      label: { fontSize: 0 }
+    }
+  },
+  'sop-line-v': {
+    inherit: 'rect',
+    width: 2,
+    height: 100,
+    attrs: {
+      body: { fill: '#595959', stroke: 'none' },
+      label: { fontSize: 0 }
+    }
+  },
+
+  // ==================== 阶段/标识类节点 ====================
+  'sop-phase': {
+    inherit: 'polygon',
+    width: 30,
+    height: 30,
+    attrs: {
+      body: { fill: '#fff', stroke: '#8c8c8c', strokeWidth: 1, refPoints: '0,0 1,0.5 0,1' },
+      label: { fontSize: 0 }
+    },
+    ports: portConfig
+  },
+  'sop-kcp': {
+    inherit: 'polygon',
+    width: 30,
+    height: 30,
+    attrs: {
+      body: { fill: '#ff4d4f', stroke: '#cf1322', strokeWidth: 1, refPoints: '0.5,0 1,1 0,1' },
+      label: { text: 'K', fontSize: 10, fontWeight: 'bold', fill: '#fff', refY: 0.6 }
+    },
+    ports: portConfig
+  },
+  'sop-return-in': {
+    inherit: 'polygon',
+    width: 30,
+    height: 30,
+    attrs: {
+      body: { fill: '#52c41a', stroke: '#389e0d', strokeWidth: 1, refPoints: '0,0 1,0 0.5,1' },
+      label: { fontSize: 0 }
+    },
+    ports: portConfig
+  },
+  'sop-return-out': {
+    inherit: 'polygon',
+    width: 30,
+    height: 30,
+    attrs: {
+      body: { fill: '#52c41a', stroke: '#389e0d', strokeWidth: 1, refPoints: '0.5,0 1,1 0,1' },
+      label: { fontSize: 0 }
+    },
+    ports: portConfig
+  },
+
+  // ==================== 文本框 ====================
   'sop-text-box': {
     inherit: 'rect',
     width: 120,
     height: 40,
     attrs: {
-      body: { fill: '#fffbe6', stroke: '#ffe58f', strokeWidth: 1, rx: 2, ry: 2 },
+      body: { fill: '#e6f7ff', stroke: '#91d5ff', strokeWidth: 1, rx: 2, ry: 2 },
       label: { fontSize: 11, fill: '#333' }
     },
     ports: portConfig
   },
-  'sop-comment': {
-    inherit: 'rect',
-    width: 150,
-    height: 80,
+
+  // ==================== 接口节点 ====================
+  'sop-interface': {
+    inherit: 'polygon',
+    width: 60,
+    height: 60,
     attrs: {
-      body: { fill: '#fff', stroke: '#d9d9d9', strokeWidth: 1, strokeDasharray: '3,3', rx: 2, ry: 2 },
-      label: { fontSize: 11, fill: '#8c8c8c' }
+      body: { fill: '#f0f5ff', stroke: '#597ef7', strokeWidth: 2, refPoints: '0.5,0 1,0.38 0.81,1 0.19,1 0,0.38' },
+      label: { fontSize: 10, fill: '#333' }
     },
     ports: portConfig
   },
-  'sop-phase': {
-    inherit: 'rect',
-    width: 30,
-    height: 400,
+
+  // ==================== 事件节点 ====================
+  'sop-event': {
+    inherit: 'polygon',
+    width: 60,
+    height: 60,
     attrs: {
-      body: { fill: '#f0f0f0', stroke: '#d9d9d9', strokeWidth: 1 },
-      label: {
-        fontSize: 12,
-        fill: '#8c8c8c',
-        textAnchor: 'middle',
-        textVerticalAnchor: 'middle',
-        refX: 0.5,
-        refY: 0.5,
-        transform: 'rotate(-90)'
-      }
+      body: {
+        fill: '#fff0f6',
+        stroke: '#eb2f96',
+        strokeWidth: 2,
+        refPoints: '0.25,0 0.75,0 1,0.5 0.75,1 0.25,1 0,0.5'
+      },
+      label: { fontSize: 10, fill: '#333' }
+    },
+    ports: portConfig
+  },
+
+  // ==================== 分隔符节点 ====================
+  'sop-separator': {
+    inherit: 'polygon',
+    width: 60,
+    height: 60,
+    attrs: {
+      body: {
+        fill: '#f6ffed',
+        stroke: '#b7eb8f',
+        strokeWidth: 2,
+        refPoints: '0.25,0 0.75,0 1,0.5 0.75,1 0.25,1 0,0.5'
+      },
+      label: { fontSize: 10, fill: '#333' }
+    },
+    ports: portConfig
+  },
+
+  // ==================== 协作框 ====================
+  'sop-collaboration': {
+    inherit: 'rect',
+    width: 200,
+    height: 150,
+    attrs: {
+      body: {
+        fill: 'rgba(24, 144, 255, 0.05)',
+        stroke: '#1890ff',
+        strokeWidth: 2,
+        strokeDasharray: '8,4',
+        rx: 8,
+        ry: 8
+      },
+      label: { fontSize: 12, fill: '#1890ff', refX: 10, refY: 10, textAnchor: 'start', textVerticalAnchor: 'top' }
     }
   },
+
+  // ==================== 泳道（保留） ====================
   'sop-swimlane': {
     inherit: 'rect',
     width: 800,

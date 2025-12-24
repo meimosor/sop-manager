@@ -20,13 +20,6 @@ const steps = [
   { title: '提交审批', description: '提交流程审批' }
 ];
 
-const handlePrev = () => {
-  if (currentStep.value > 0) {
-    currentStep.value -= 1;
-    emit('stepChange', currentStep.value);
-  }
-};
-
 const handleNext = () => {
   if (currentStep.value < steps.length - 1) {
     currentStep.value += 1;
@@ -46,34 +39,24 @@ const goToStep = (step: number) => {
 
 <template>
   <div class="design-wizard">
-    <NSteps :current="currentStep" size="small" class="wizard-steps">
-      <NStep
-        v-for="(step, index) in steps"
-        :key="index"
-        :title="step.title"
-        :description="step.description"
-        @click="goToStep(index)"
-      />
+    <div class="wizard-header">
+      <span class="title">设计向导</span>
+    </div>
+    <NSteps :current="currentStep" vertical size="small" class="wizard-steps">
+      <NStep v-for="(step, index) in steps" :key="index" :title="step.title" @click="goToStep(index)" />
     </NSteps>
 
     <div class="wizard-actions">
-      <NButton v-if="currentStep > 0" @click="handlePrev">
-        <template #icon>
-          <icon-mdi-chevron-left />
-        </template>
-        上一步
-      </NButton>
-
-      <NButton v-if="currentStep < steps.length - 1" type="primary" @click="handleNext">
+      <NButton v-if="currentStep < steps.length - 1" type="primary" block @click="handleNext">
         下一步
         <template #icon>
-          <icon-mdi-chevron-right />
+          <SvgIcon icon="material-symbols:chevron-right" />
         </template>
       </NButton>
 
-      <NButton v-if="currentStep === steps.length - 1" type="primary" @click="handleSubmit">
+      <NButton v-if="currentStep === steps.length - 1" type="primary" block @click="handleSubmit">
         <template #icon>
-          <icon-mdi-send />
+          <SvgIcon icon="material-symbols:send-outline" />
         </template>
         提交审批
       </NButton>
@@ -84,11 +67,23 @@ const goToStep = (step: number) => {
 <style scoped lang="scss">
 .design-wizard {
   display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 12px 24px;
-  background: #fff;
-  border-top: 1px solid var(--n-border-color);
+  flex-direction: column;
+  padding: 12px;
+  background-color: rgb(var(--container-bg-color));
+  border-top: 1px solid #e0e0e0;
+}
+
+:global(.dark) .design-wizard {
+  border-top-color: #3a3a3a;
+}
+
+.wizard-header {
+  margin-bottom: 12px;
+
+  .title {
+    font-size: 14px;
+    font-weight: 600;
+  }
 }
 
 .wizard-steps {
@@ -97,11 +92,17 @@ const goToStep = (step: number) => {
   :deep(.n-step) {
     cursor: pointer;
   }
+
+  :deep(.n-step-indicator) {
+    margin-right: 8px;
+  }
+
+  :deep(.n-step-content__title) {
+    font-size: 12px;
+  }
 }
 
 .wizard-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
+  margin-top: 12px;
 }
 </style>

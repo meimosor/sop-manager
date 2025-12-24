@@ -7,6 +7,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { NButton, NButtonGroup, NEmpty, NSpin } from 'naive-ui';
 import { Graph } from '@antv/x6';
 import SvgIcon from '@/components/custom/svg-icon.vue';
+import { registerCustomNodes } from '@/views/sop/design/nodes';
 
 defineOptions({
   name: 'ProcessGraphPreview'
@@ -29,6 +30,9 @@ const containerRef = ref<HTMLDivElement>();
 const graph = ref<Graph | null>(null);
 const currentZoom = ref(100);
 
+/** 节点注册标记 */
+let nodesRegistered = false;
+
 /** 最小/最大缩放比例 */
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
@@ -39,6 +43,12 @@ const ZOOM_STEP = 0.1;
  */
 function initGraph() {
   if (!containerRef.value || graph.value) return;
+
+  // 注册自定义节点（仅首次调用时注册）
+  if (!nodesRegistered) {
+    registerCustomNodes();
+    nodesRegistered = true;
+  }
 
   graph.value = new Graph({
     container: containerRef.value,
@@ -65,17 +75,17 @@ function initGraph() {
       minScale: MIN_ZOOM,
       maxScale: MAX_ZOOM
     },
-    // 背景
+    // 背景 - 使用透明色，由容器控制背景
     background: {
-      color: '#f8f9fa'
+      color: 'transparent'
     },
-    // 网格
+    // 网格 - 暗黑模式下使用较暗的网格色
     grid: {
       visible: true,
       type: 'dot',
       size: 10,
       args: {
-        color: '#e0e0e0'
+        color: 'var(--graph-grid-color, #e0e0e0)'
       }
     }
   });
@@ -96,8 +106,25 @@ function loadGraphData() {
   }
 
   try {
-    const data = JSON.parse(props.graphData);
-    graph.value.fromJSON(data);
+    const data = JSON.parse(props.graphData) as { nodes?: any[]; edges?: any[] };
+
+    // 清空画布
+    graph.value.clearCells();
+
+    // 添加节点
+    if (data.nodes?.length) {
+      data.nodes.forEach(nodeData => {
+        graph.value!.addNode(nodeData);
+      });
+    }
+
+    // 添加连线
+    if (data.edges?.length) {
+      data.edges.forEach(edgeData => {
+        graph.value!.addEdge(edgeData);
+      });
+    }
+
     // 自适应画布
     setTimeout(() => {
       graph.value?.zoomToFit({ padding: 20, maxScale: 1 });
@@ -156,15 +183,22 @@ function handleZoomReset() {
 watch(
   () => props.graphData,
   () => {
+    // 确保画布已初始化
+    if (!graph.value && containerRef.value) {
+      initGraph();
+    }
     loadGraphData();
   }
 );
 
 onMounted(() => {
-  initGraph();
-  if (props.graphData) {
-    loadGraphData();
-  }
+  // 延迟初始化，确保容器已渲染
+  setTimeout(() => {
+    initGraph();
+    if (props.graphData) {
+      loadGraphData();
+    }
+  }, 100);
 });
 
 onUnmounted(() => {
@@ -176,7 +210,7 @@ onUnmounted(() => {
 <template>
   <div class="process-graph-preview h-full flex flex-col">
     <!-- 工具栏 -->
-    <div class="toolbar flex items-center justify-end border-b border-gray-200 px-12px py-8px">
+    <div class="toolbar flex items-center justify-end border-b px-12px py-8px">
       <div class="flex items-center gap-8px">
         <span class="text-12px text-gray-500">{{ currentZoom }}%</span>
         <NButtonGroup size="tiny">
@@ -206,45 +240,65 @@ onUnmounted(() => {
 
     <!-- 画布容器 -->
     <div class="canvas-wrapper relative flex-1 overflow-hidden">
-      <NSpin :show="loading" class="spin-container">
-        <div v-if="graphData" ref="containerRef" class="graph-container" />
-        <div v-else class="empty-container">
-          <NEmpty description="请选择流程查看流程图" />
-        </div>
-      </NSpin>
+      <!-- Loading 遮罩层 -->
+      <div v-if="loading" class="loading-overlay">
+        <NSpin />
+      </div>
+      <!-- 画布 -->
+      <div v-show="graphData" ref="containerRef" class="graph-container" />
+      <!-- 空状态 -->
+      <div v-show="!graphData && !loading" class="empty-container">
+        <NEmpty description="请选择流程查看流程图" />
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
 .process-graph-preview {
-  background-color: #fff;
+  // 使用系统主题变量适配暗黑模式
+  background-color: rgb(var(--container-bg-color));
   border-radius: 4px;
+  // 定义网格颜色变量，暗黑模式下自动切换
+  --graph-grid-color: #e0e0e0;
+}
+
+// 暗黑模式适配
+:global(.dark) .process-graph-preview {
+  --graph-grid-color: #3a3a3a;
 }
 
 .toolbar {
-  background-color: #fafafa;
+  // 工具栏背景适配主题
+  background-color: rgb(var(--container-bg-color));
+  border-color: rgb(var(--container-bg-color));
 }
 
 .canvas-wrapper {
   min-height: 0;
 }
 
-.spin-container {
+.loading-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-
-  :deep(.n-spin-content) {
-    height: 100%;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(var(--container-bg-color), 0.7);
+  z-index: 10;
 }
 
 .graph-container {
   width: 100%;
   height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  // 画布背景适配主题
+  background-color: rgb(var(--container-bg-color));
 }
 
 .empty-container {
@@ -253,6 +307,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f8f9fa;
+  // 空状态背景适配主题
+  background-color: rgb(var(--container-bg-color));
 }
 </style>

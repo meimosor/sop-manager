@@ -8,10 +8,16 @@ import { transformElegantRoutesToVueRoutes } from '../elegant/transform';
  *
  * @link https://github.com/soybeanjs/elegant-router?tab=readme-ov-file#custom-route
  */
+/**
+ * 自定义路由配置
+ * @description 用于覆盖或扩展 elegant-router 自动生成的路由
+ * @note 路由名称不能包含下划线 `_`，否则会被 elegant-router 判断为非一级路由
+ */
 const customRoutes = [
   {
-    name: 'sop_design',
-    path: '/sop/design/:id?',
+    // 流程设计器编辑路由 - 使用连字符命名避免被误判为子路由
+    name: 'sop-design-editor',
+    path: '/sop/design/:id',
     component: 'layout.blank$view.sop_design',
     props: true,
     meta: {

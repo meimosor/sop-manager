@@ -22,7 +22,7 @@ const props = defineProps<{
 }>();
 
 /** 展开的分类 */
-const expandedCategories = ref(['role', 'activity', 'control']);
+const expandedCategories = ref(['basic']);
 
 /**
  * 处理鼠标按下事件
@@ -42,32 +42,50 @@ const handleMouseDown = (e: MouseEvent, item: PaletteItem) => {
 };
 
 /**
- * 图标映射表
+ * 图标映射表 - 使用空心（outline）图标
  */
 const iconMap: Record<string, string> = {
-  user: 'mdi-account',
-  'play-circle': 'mdi-play-circle',
-  control: 'mdi-tune',
-  layout: 'mdi-view-dashboard',
-  flag: 'mdi-flag',
-  tool: 'mdi-tools',
-  'user-outlined': 'mdi-account-outline',
-  smile: 'mdi-emoticon-happy',
-  border: 'mdi-checkbox-blank-outline',
-  'question-circle': 'mdi-help-circle',
-  'check-circle': 'mdi-check-circle',
-  database: 'mdi-database',
-  'close-circle': 'mdi-close-circle',
-  'plus-circle': 'mdi-plus-circle',
-  'minus-circle': 'mdi-minus-circle',
-  stop: 'mdi-stop-circle',
-  'column-width': 'mdi-arrow-split-vertical',
-  warning: 'mdi-alert',
-  'arrow-down': 'mdi-arrow-down',
-  'arrow-up': 'mdi-arrow-up',
-  'file-text': 'mdi-file-document',
-  'font-size': 'mdi-format-text',
-  message: 'mdi-message-text'
+  // 基础图形分类
+  shapes: 'material-symbols:shapes-outline',
+  // 活动类
+  activity: 'material-symbols:check-box-outline-blank',
+  // 角色类
+  customer: 'material-symbols:sentiment-satisfied-outline',
+  role: 'material-symbols:person-outline',
+  'virtual-role': 'material-symbols:person-outline',
+  'public-role': 'material-symbols:group-outline',
+  // 文档
+  document: 'material-symbols:description-outline',
+  // 决策
+  decision: 'material-symbols:change-history',
+  // 分割线
+  vline: 'material-symbols:border-vertical',
+  hline: 'material-symbols:border-horizontal',
+  // 控制类
+  xor: 'material-symbols:circle-outline',
+  and: 'material-symbols:circle-outline',
+  or: 'material-symbols:circle-outline',
+  // 阶段分隔符
+  phase: 'material-symbols:chevron-right',
+  // 标识类
+  kcp: 'material-symbols:warning-outline',
+  'return-in': 'material-symbols:arrow-downward',
+  'return-out': 'material-symbols:arrow-upward',
+  // 文本框
+  'text-box': 'material-symbols:text-fields',
+  // 接口
+  interface: 'material-symbols:pentagon-outline',
+  // 事件
+  event: 'material-symbols:hexagon-outline',
+  // 分隔符
+  separator: 'material-symbols:hexagon-outline',
+  // 信息系统
+  system: 'material-symbols:computer-outline',
+  // 横线/竖线
+  'line-h': 'material-symbols:horizontal-rule',
+  'line-v': 'material-symbols:vertical-align-center',
+  // 协作框
+  collaboration: 'material-symbols:select-all-outline'
 };
 
 const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
@@ -91,21 +109,25 @@ const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
             <div
               v-for="item in category.items"
               :key="item.type"
-              class="palette-item"
+              class="palette-item-wrapper"
               @mousedown="handleMouseDown($event, item)"
             >
-              <div class="item-icon">
-                <SvgIcon :icon="getIcon(item.icon)" :size="20" />
-              </div>
-              <div class="item-info">
-                <div class="item-name">{{ item.name }}</div>
-                <NTooltip>
-                  <template #trigger>
-                    <div class="item-desc">{{ item.description }}</div>
-                  </template>
-                  {{ item.description }}
-                </NTooltip>
-              </div>
+              <NCard size="small" :bordered="true" hoverable class="palette-item-card">
+                <div class="palette-item">
+                  <div class="item-icon">
+                    <SvgIcon :icon="getIcon(item.icon)" :size="22" />
+                  </div>
+                  <div class="item-info">
+                    <div class="item-name">{{ item.name }}</div>
+                    <NTooltip>
+                      <template #trigger>
+                        <div class="item-desc">{{ item.description }}</div>
+                      </template>
+                      {{ item.description }}
+                    </NTooltip>
+                  </div>
+                </div>
+              </NCard>
             </div>
           </div>
         </NCollapseItem>
@@ -122,86 +144,134 @@ const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: #fff;
-  border-right: 1px solid var(--n-border-color);
+  background-color: rgb(var(--container-bg-color));
 }
+
 .palette-header {
   height: 48px;
   display: flex;
   align-items: center;
   padding: 0 16px;
   border-bottom: 1px solid var(--n-border-color);
+
   .title {
-    font-weight: 500;
-    font-size: 14px;
+    font-weight: 600;
+    font-size: 15px;
   }
 }
+
 .palette-content {
   flex: 1;
   overflow: hidden;
+  // 折叠框左右间距
+  padding: 0 8px;
+
+  // 覆盖折叠框默认样式
+  :deep(.n-collapse) {
+    // 折叠项左边距
+    .n-collapse-item__header {
+      padding-left: 8px;
+    }
+    // 分类标题字体
+    .n-collapse-item__header-main {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    // 折叠内容左边距
+    .n-collapse-item__content-inner {
+      padding-left: 8px;
+    }
+  }
 }
+
 .category-header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+
   .category-icon {
-    font-size: 16px;
+    font-size: 18px;
+  }
+
+  span {
+    font-size: 14px;
   }
 }
+
 .palette-items {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 4px 2px;
 }
-.palette-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--n-border-color);
-  border-radius: 4px;
+
+.palette-item-wrapper {
   cursor: grab;
-  transition: all 0.2s;
   user-select: none;
-  &:hover {
-    border-color: var(--primary-color);
-    background-color: var(--primary-color-hover);
-  }
+
   &:active {
     cursor: grabbing;
   }
 }
+
+.palette-item-card {
+  pointer-events: none;
+  transition: all 0.2s;
+
+  // 更紧凑的卡片样式
+  :deep(.n-card__content) {
+    padding: 6px 8px !important;
+  }
+}
+
+.palette-item-wrapper:hover .palette-item-card {
+  border-color: var(--primary-color);
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .item-icon {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--n-color-target);
   border-radius: 4px;
 }
+
 .item-info {
   flex: 1;
   overflow: hidden;
 }
+
 .item-name {
   font-size: 13px;
+  font-weight: 500;
   color: var(--n-text-color);
+  line-height: 1.3;
 }
+
 .item-desc {
   font-size: 11px;
   color: var(--n-text-color-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  line-height: 1.3;
 }
+
 .palette-footer {
-  padding: 8px 16px;
+  padding: 10px 16px;
   border-top: 1px solid var(--n-border-color);
   text-align: center;
+
   .tip {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 </style>

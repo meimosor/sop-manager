@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 属性面板
- * @description 选中节点的属性编辑面板
+ * @description 选中节点的属性编辑面板，使用折叠组件展示
  */
 import { computed, ref, watch } from 'vue';
 import type { Node } from '@antv/x6';
@@ -15,7 +15,8 @@ const emit = defineEmits<{
   (e: 'update:node', node: Node, data: any): void;
 }>();
 
-const activeTab = ref('basic');
+// 展开的折叠项
+const expandedNames = ref(['basic', 'style']);
 
 // 表单数据
 const formData = ref({
@@ -88,15 +89,10 @@ const initFormData = () => {
 // 更新节点数据
 const handleUpdate = () => {
   if (!props.selectedNode) return;
-
-  // 更新节点数据
   props.selectedNode.setData(formData.value);
-
-  // 更新节点标签
   if (formData.value.label) {
     props.selectedNode.attr('label/text', formData.value.label);
   }
-
   emit('update:node', props.selectedNode, formData.value);
 };
 
@@ -105,7 +101,6 @@ watch(
   () => props.selectedNode,
   () => {
     initFormData();
-    activeTab.value = 'basic';
   },
   { immediate: true }
 );
@@ -121,98 +116,102 @@ watch(formData, handleUpdate, { deep: true });
     </div>
 
     <NScrollbar class="property-content">
-      <!-- 无选中时显示流程属性 -->
+      <!-- 无选中时显示提示 -->
       <template v-if="!selectedNode">
         <div class="empty-tip">
-          <NEmpty description="选择节点查看属性" />
+          <NEmpty description="选择节点查看属性" size="small" />
         </div>
       </template>
 
-      <!-- 选中节点时显示节点属性 -->
+      <!-- 选中节点时显示属性 -->
       <template v-else>
-        <NTabs v-model:value="activeTab" type="line" animated>
+        <NCollapse v-model:expanded-names="expandedNames" class="property-collapse">
           <!-- 基本信息 -->
-          <NTabPane name="basic" tab="基本信息">
-            <NForm label-placement="left" label-width="80" size="small" class="property-form">
-              <NFormItem label="编号">
-                <NInput v-model:value="formData.code" placeholder="请输入编号" />
-              </NFormItem>
+          <NCollapseItem title="基本信息" name="basic">
+            <NCard size="small" :bordered="false" class="property-card">
+              <NForm label-placement="left" label-width="70" size="small">
+                <NFormItem label="编号">
+                  <NInput v-model:value="formData.code" placeholder="请输入" />
+                </NFormItem>
+                <NFormItem label="名称">
+                  <NInput v-model:value="formData.label" placeholder="请输入" />
+                </NFormItem>
+              </NForm>
+            </NCard>
+          </NCollapseItem>
 
-              <NFormItem label="名称">
-                <NInput v-model:value="formData.label" placeholder="请输入名称" />
-              </NFormItem>
-
-              <!-- 活动节点特有字段 -->
-              <template v-if="isActivityNode">
+          <!-- 活动配置（活动类节点特有） -->
+          <NCollapseItem v-if="isActivityNode" title="活动配置" name="activity">
+            <NCard size="small" :bordered="false" class="property-card">
+              <NForm label-placement="left" label-width="70" size="small">
                 <NFormItem label="执行角色">
-                  <NSelect
-                    v-model:value="formData.roleId"
-                    :options="roleOptions"
-                    placeholder="请选择执行角色"
-                    clearable
-                  />
+                  <NSelect v-model:value="formData.roleId" :options="roleOptions" placeholder="请选择" clearable />
                 </NFormItem>
-
-                <NFormItem label="活动说明">
-                  <NInput v-model:value="formData.description" type="textarea" :rows="4" placeholder="请输入活动说明" />
-                </NFormItem>
-
                 <NFormItem label="办理时限">
                   <NInput v-model:value="formData.timeLimit" placeholder="如：2小时" />
                 </NFormItem>
-
-                <NFormItem label="KCP标识">
-                  <NSwitch v-model:value="formData.isKcp" />
-                  <span class="form-tip">关键合规点</span>
+                <NFormItem label="KCP">
+                  <div class="flex items-center gap-8px">
+                    <NSwitch v-model:value="formData.isKcp" size="small" />
+                    <span class="text-12px text-gray-400">关键合规点</span>
+                  </div>
                 </NFormItem>
-
                 <NFormItem label="信息系统">
                   <NSelect
                     v-model:value="formData.infoSystem"
                     :options="systemOptions"
-                    placeholder="请选择关联系统"
+                    placeholder="请选择"
                     clearable
                   />
                 </NFormItem>
-              </template>
-            </NForm>
-          </NTabPane>
+                <NFormItem label="活动说明">
+                  <NInput v-model:value="formData.description" type="textarea" :rows="3" placeholder="请输入" />
+                </NFormItem>
+              </NForm>
+            </NCard>
+          </NCollapseItem>
 
-          <!-- 活动节点特有：输入输出 -->
-          <NTabPane v-if="isActivityNode" name="io" tab="输入/输出">
-            <div class="io-section">
-              <div class="section-title">输入项</div>
-              <NEmpty description="暂无输入项" size="small" />
-            </div>
-            <NDivider />
-            <div class="io-section">
-              <div class="section-title">输出项</div>
-              <NEmpty description="暂无输出项" size="small" />
-            </div>
-          </NTabPane>
+          <!-- 输入/输出（活动类节点特有） -->
+          <NCollapseItem v-if="isActivityNode" title="输入/输出" name="io">
+            <NCard size="small" :bordered="false" class="property-card">
+              <div class="io-section">
+                <div class="section-label">输入项</div>
+                <NEmpty description="暂无" size="tiny" />
+              </div>
+              <NDivider style="margin: 8px 0" />
+              <div class="io-section">
+                <div class="section-label">输出项</div>
+                <NEmpty description="暂无" size="tiny" />
+              </div>
+            </NCard>
+          </NCollapseItem>
 
           <!-- 样式设置 -->
-          <NTabPane name="style" tab="样式">
-            <NForm label-placement="left" label-width="80" size="small" class="property-form">
-              <NFormItem label="宽度">
-                <NInputNumber
-                  :value="selectedNode?.size()?.width"
-                  :min="40"
-                  :max="500"
-                  @update:value="v => selectedNode?.resize(v || 100, selectedNode?.size()?.height || 60)"
-                />
-              </NFormItem>
-              <NFormItem label="高度">
-                <NInputNumber
-                  :value="selectedNode?.size()?.height"
-                  :min="30"
-                  :max="500"
-                  @update:value="v => selectedNode?.resize(selectedNode?.size()?.width || 100, v || 60)"
-                />
-              </NFormItem>
-            </NForm>
-          </NTabPane>
-        </NTabs>
+          <NCollapseItem title="样式设置" name="style">
+            <NCard size="small" :bordered="false" class="property-card">
+              <NForm label-placement="left" label-width="70" size="small">
+                <NFormItem label="宽度">
+                  <NInputNumber
+                    :value="selectedNode?.size()?.width"
+                    :min="40"
+                    :max="500"
+                    size="small"
+                    @update:value="v => selectedNode?.resize(v || 100, selectedNode?.size()?.height || 60)"
+                  />
+                </NFormItem>
+                <NFormItem label="高度">
+                  <NInputNumber
+                    :value="selectedNode?.size()?.height"
+                    :min="30"
+                    :max="500"
+                    size="small"
+                    @update:value="v => selectedNode?.resize(selectedNode?.size()?.width || 100, v || 60)"
+                  />
+                </NFormItem>
+              </NForm>
+            </NCard>
+          </NCollapseItem>
+        </NCollapse>
       </template>
     </NScrollbar>
   </div>
@@ -223,31 +222,62 @@ watch(formData, handleUpdate, { deep: true });
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: #fff;
-  border-left: 1px solid var(--n-border-color);
+  background-color: rgb(var(--container-bg-color));
+  overflow: hidden;
 }
 
 .property-header {
   height: 48px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   padding: 0 16px;
   border-bottom: 1px solid var(--n-border-color);
 
   .title {
-    font-weight: 500;
+    font-weight: 600;
     font-size: 14px;
   }
 }
 
 .property-content {
   flex: 1;
-  padding: 16px;
+  overflow: hidden;
+  padding: 8px;
 }
 
-.property-form {
+.property-collapse {
+  :deep(.n-collapse-item) {
+    margin-bottom: 4px;
+
+    .n-collapse-item__header {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .n-collapse-item__content-inner {
+      padding: 0 4px 4px;
+    }
+  }
+}
+
+.property-card {
+  :deep(.n-card__content) {
+    padding: 8px 12px !important;
+  }
+
   :deep(.n-form-item) {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    .n-form-item-label {
+      font-size: 12px;
+      color: var(--n-text-color-3);
+    }
   }
 }
 
@@ -255,19 +285,15 @@ watch(formData, handleUpdate, { deep: true });
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 200px;
-}
-
-.form-tip {
-  margin-left: 8px;
-  font-size: 12px;
-  color: var(--n-text-color-3);
+  height: 150px;
 }
 
 .io-section {
-  .section-title {
+  .section-label {
+    font-size: 12px;
     font-weight: 500;
-    margin-bottom: 12px;
+    color: var(--n-text-color-2);
+    margin-bottom: 8px;
   }
 }
 </style>

@@ -12,12 +12,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'nodeSelected', node: Node | null): void;
+  (e: 'nodeDblclick', node: Node): void;
   (e: 'graphChange'): void;
 }>();
 
 /**
  * 监听画布事件
- * @description 设置节点选中、取消选中、画布变化等事件监听
+ * @description 设置节点选中、取消选中、双击、画布变化等事件监听
  */
 const setupGraphEvents = () => {
   if (!props.graph) return;
@@ -40,6 +41,11 @@ const setupGraphEvents = () => {
   // 空白区域点击
   props.graph.on('blank:click', () => {
     emit('nodeSelected', null);
+  });
+
+  // 节点双击事件 - 打开属性编辑
+  props.graph.on('node:dblclick', ({ node }) => {
+    emit('nodeDblclick', node);
   });
 
   // 画布变化事件（用于触发保存提示）
@@ -73,8 +79,20 @@ watch(
 .design-canvas {
   width: 100%;
   height: 100%;
-  position: relative;
-  background-color: #f8f9fa;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  // 画布背景适配主题
+  background-color: rgb(var(--container-bg-color));
+  // 定义网格颜色变量
+  --graph-grid-color: #e0e0e0;
+}
+
+// 暗黑模式适配
+:global(.dark) .design-canvas {
+  --graph-grid-color: #3a3a3a;
 }
 
 .graph-container {

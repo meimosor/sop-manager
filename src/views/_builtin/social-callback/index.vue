@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { getRgb } from '@sa/color';
 import { DARK_CLASS } from '@/constants/app';
+import { computeDarkMode } from '@/plugins/loading';
 import { fetchSocialLoginCallback } from '@/service/api';
 import { useAuthStore } from '@/store/modules/auth';
 import { useRouterPush } from '@/hooks/common/router';
@@ -100,11 +101,13 @@ onMounted(async () => {
 });
 
 const themeColor = localStg.get('themeColor') || '#2080f0';
-const darkMode = localStg.get('darkMode') || false;
+const darkMode = computeDarkMode();
 const { r, g, b } = getRgb(themeColor);
 
 if (darkMode) {
   toggleHtmlClass(DARK_CLASS).add();
+} else {
+  toggleHtmlClass(DARK_CLASS).remove();
 }
 
 const primaryColor = `--primary-color: ${r} ${g} ${b}`;

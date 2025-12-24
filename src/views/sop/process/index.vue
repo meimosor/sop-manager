@@ -108,10 +108,12 @@ function handleView() {
   detailVisible.value = true;
 }
 
-/** 设计器 */
+/** 跳转流程设计器 */
 function handleDesign() {
   if (!selectedProcessId.value) return;
-  router.push({ path: `/sop/design/${selectedProcessId.value}` });
+  // 新标签页打开设计器
+  const route = router.resolve({ name: 'sop-design-editor', params: { id: selectedProcessId.value } });
+  window.open(route.href, '_blank');
 }
 
 /** 复制流程 */
