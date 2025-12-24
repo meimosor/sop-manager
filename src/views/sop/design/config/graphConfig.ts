@@ -11,61 +11,37 @@ type ModifierKey = 'alt' | 'ctrl' | 'meta' | 'shift';
 // ==================== 连接桩配置 ====================
 
 /**
+ * 连接桩样式配置
+ * @description 统一的连接桩圆形样式
+ */
+const portAttrs = {
+  circle: {
+    r: 4,
+    magnet: true,
+    stroke: '#5F95FF',
+    strokeWidth: 1,
+    fill: '#fff'
+  }
+};
+
+/**
  * 连接桩配置
- * @description 统一管理节点四个方向的连接桩样式
+ * @description 统一管理节点四个方向的连接桩，使用固定 ID 确保连线正确匹配
+ * @note 固定 ID 格式：port-{方向}，保存和加载时保持一致
  */
 export const portConfig = {
   groups: {
-    top: {
-      position: 'top',
-      attrs: {
-        circle: {
-          r: 4,
-          magnet: true,
-          stroke: '#5F95FF',
-          strokeWidth: 1,
-          fill: '#fff'
-        }
-      }
-    },
-    right: {
-      position: 'right',
-      attrs: {
-        circle: {
-          r: 4,
-          magnet: true,
-          stroke: '#5F95FF',
-          strokeWidth: 1,
-          fill: '#fff'
-        }
-      }
-    },
-    bottom: {
-      position: 'bottom',
-      attrs: {
-        circle: {
-          r: 4,
-          magnet: true,
-          stroke: '#5F95FF',
-          strokeWidth: 1,
-          fill: '#fff'
-        }
-      }
-    },
-    left: {
-      position: 'left',
-      attrs: {
-        circle: {
-          r: 4,
-          magnet: true,
-          stroke: '#5F95FF',
-          strokeWidth: 1,
-          fill: '#fff'
-        }
-      }
-    }
+    top: { position: 'top', attrs: portAttrs },
+    right: { position: 'right', attrs: portAttrs },
+    bottom: { position: 'bottom', attrs: portAttrs },
+    left: { position: 'left', attrs: portAttrs }
   },
-  items: [{ group: 'top' }, { group: 'right' }, { group: 'bottom' }, { group: 'left' }]
+  items: [
+    { id: 'port-top', group: 'top' },
+    { id: 'port-right', group: 'right' },
+    { id: 'port-bottom', group: 'bottom' },
+    { id: 'port-left', group: 'left' }
+  ]
 };
 
 // ==================== 画布基础配置 ====================

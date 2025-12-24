@@ -42,54 +42,53 @@ const handleMouseDown = (e: MouseEvent, item: PaletteItem) => {
 };
 
 /**
- * 图标映射表
- * @description 使用 Lucide 空心图标，风格统一、专业
+ * 图标映射表 - 使用空心（outline）图标
  */
 const iconMap: Record<string, string> = {
   // 基础图形分类
-  shapes: 'lucide:shapes',
-  // 活动类 - 圆角矩形
-  activity: 'lucide:square',
+  shapes: 'material-symbols:shapes-outline',
+  // 活动类
+  activity: 'material-symbols:check-box-outline-blank',
   // 角色类
-  customer: 'lucide:smile',
-  role: 'lucide:user',
-  'virtual-role': 'lucide:user-cog',
-  'public-role': 'lucide:users',
+  customer: 'material-symbols:sentiment-satisfied-outline',
+  role: 'material-symbols:person-outline',
+  'virtual-role': 'material-symbols:person-outline',
+  'public-role': 'material-symbols:group-outline',
   // 文档
-  document: 'lucide:file-text',
-  // 决策 - 菱形
-  decision: 'lucide:diamond',
+  document: 'material-symbols:description-outline',
+  // 决策
+  decision: 'material-symbols:change-history',
   // 分割线
-  vline: 'lucide:separator-vertical',
-  hline: 'lucide:separator-horizontal',
+  vline: 'material-symbols:border-vertical',
+  hline: 'material-symbols:border-horizontal',
   // 控制类
-  xor: 'lucide:circle-dot',
-  and: 'lucide:circle-plus',
-  or: 'lucide:circle-minus',
+  xor: 'material-symbols:circle-outline',
+  and: 'material-symbols:circle-outline',
+  or: 'material-symbols:circle-outline',
   // 阶段分隔符
-  phase: 'lucide:chevron-right',
+  phase: 'material-symbols:chevron-right',
   // 标识类
-  kcp: 'lucide:triangle-alert',
-  'return-in': 'lucide:corner-down-left',
-  'return-out': 'lucide:corner-up-right',
+  kcp: 'material-symbols:warning-outline',
+  'return-in': 'material-symbols:arrow-downward',
+  'return-out': 'material-symbols:arrow-upward',
   // 文本框
-  'text-box': 'lucide:text',
-  // 接口 - 五边形
-  interface: 'lucide:pentagon',
-  // 事件 - 六边形
-  event: 'lucide:hexagon',
+  'text-box': 'material-symbols:text-fields',
+  // 接口
+  interface: 'material-symbols:pentagon-outline',
+  // 事件
+  event: 'material-symbols:hexagon-outline',
   // 分隔符
-  separator: 'lucide:minus',
+  separator: 'material-symbols:hexagon-outline',
   // 信息系统
-  system: 'lucide:monitor',
+  system: 'material-symbols:computer-outline',
   // 横线/竖线
-  'line-h': 'lucide:minus',
-  'line-v': 'lucide:grip-vertical',
+  'line-h': 'material-symbols:horizontal-rule',
+  'line-v': 'material-symbols:vertical-align-center',
   // 协作框
-  collaboration: 'lucide:box-select'
+  collaboration: 'material-symbols:select-all-outline'
 };
 
-const getIcon = (icon: string) => iconMap[icon] || 'lucide:circle';
+const getIcon = (icon: string) => iconMap[icon] || 'mdi-circle';
 </script>
 
 <template>
@@ -241,7 +240,7 @@ const getIcon = (icon: string) => iconMap[icon] || 'lucide:circle';
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--n-color-target);
+  color: var(--primary-color);
   border-radius: 4px;
 }
 

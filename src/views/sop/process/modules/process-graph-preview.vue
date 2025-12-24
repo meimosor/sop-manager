@@ -38,6 +38,26 @@ const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.1;
 
+/** 固定端口 ID 列表 */
+const FIXED_PORT_IDS = ['port-top', 'port-right', 'port-bottom', 'port-left'];
+
+/**
+ * 标准化端口 ID
+ * @description 将旧数据中的动态端口 ID 转换为固定端口 ID
+ */
+function normalizePortId(portId: string, nodeId: string, nodes: any[]): string {
+  if (FIXED_PORT_IDS.includes(portId)) return portId;
+
+  const node = nodes.find(n => n.id === nodeId);
+  if (node?.ports?.items) {
+    const portIndex = node.ports.items.findIndex((p: any) => p.id === portId);
+    if (portIndex >= 0 && portIndex < FIXED_PORT_IDS.length) {
+      return FIXED_PORT_IDS[portIndex];
+    }
+  }
+  return 'port-bottom';
+}
+
 /**
  * 初始化画布
  */
@@ -111,16 +131,23 @@ function loadGraphData() {
     // 清空画布
     graph.value.clearCells();
 
-    // 添加节点
+    // 添加节点（移除旧的 ports 数据，使用节点定义中的固定端口）
     if (data.nodes?.length) {
       data.nodes.forEach(nodeData => {
-        graph.value!.addNode(nodeData);
+        const { ports: _ports, ...nodeWithoutPorts } = nodeData;
+        graph.value!.addNode(nodeWithoutPorts);
       });
     }
 
-    // 添加连线
+    // 添加连线（标准化端口 ID）
     if (data.edges?.length) {
       data.edges.forEach(edgeData => {
+        if (edgeData.source?.port) {
+          edgeData.source.port = normalizePortId(edgeData.source.port, edgeData.source.cell, data.nodes || []);
+        }
+        if (edgeData.target?.port) {
+          edgeData.target.port = normalizePortId(edgeData.target.port, edgeData.target.cell, data.nodes || []);
+        }
         graph.value!.addEdge(edgeData);
       });
     }

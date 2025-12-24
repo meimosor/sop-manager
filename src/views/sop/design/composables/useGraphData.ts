@@ -12,6 +12,39 @@ export interface GraphData {
   edges: any[];
 }
 
+/**
+ * 端口 ID 映射表
+ * @description 将旧的动态端口 ID 映射到固定端口 ID
+ */
+const FIXED_PORT_IDS = ['port-top', 'port-right', 'port-bottom', 'port-left'];
+
+/**
+ * 标准化端口 ID
+ * @description 将旧数据中的动态端口 ID 转换为固定端口 ID
+ * @param portId 原始端口 ID
+ * @param nodeId 节点 ID（用于查找端口位置）
+ * @param nodes 所有节点数据
+ * @returns 标准化后的端口 ID
+ */
+function normalizePortId(portId: string, nodeId: string, nodes: any[]): string {
+  // 如果已经是固定端口 ID，直接返回
+  if (FIXED_PORT_IDS.includes(portId)) {
+    return portId;
+  }
+
+  // 查找节点的端口信息，根据位置映射到固定 ID
+  const node = nodes.find(n => n.id === nodeId);
+  if (node?.ports?.items) {
+    const portIndex = node.ports.items.findIndex((p: any) => p.id === portId);
+    if (portIndex >= 0 && portIndex < FIXED_PORT_IDS.length) {
+      return FIXED_PORT_IDS[portIndex];
+    }
+  }
+
+  // 默认返回 bottom 端口
+  return 'port-bottom';
+}
+
 export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
   const loading = ref(false);
   const saving = ref(false);
@@ -41,53 +74,27 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
         // 清空画布
         graph.value.clearCells();
 
-        // 添加节点 - 确保数据格式正确
+        // 添加节点（不包含旧的 ports 数据，使用节点定义中的固定端口）
         if (graphData.nodes?.length) {
           graphData.nodes.forEach(nodeData => {
-            // 构建标准化的节点配置
-            const nodeConfig: Record<string, any> = {
-              id: nodeData.id,
-              shape: nodeData.shape,
-              x: nodeData.x,
-              y: nodeData.y,
-              width: nodeData.width,
-              height: nodeData.height,
-              data: nodeData.data,
-              zIndex: nodeData.zIndex
-            };
-
-            // 仅当 attrs 存在时添加
-            if (nodeData.attrs) {
-              nodeConfig.attrs = nodeData.attrs;
-            }
-
-            // 仅当 parent 存在时添加
-            if (nodeData.parent) {
-              nodeConfig.parent = nodeData.parent;
-            }
-
-            graph.value!.addNode(nodeConfig);
+            // 移除旧的 ports 数据，让节点使用注册时定义的固定端口
+            const { ports: _ports, ...nodeWithoutPorts } = nodeData;
+            graph.value!.addNode(nodeWithoutPorts);
           });
         }
 
-        // 添加连线 - 确保 source/target 格式正确
+        // 添加连线（标准化端口 ID）
         if (graphData.edges?.length) {
           graphData.edges.forEach(edgeData => {
-            const edgeConfig: Record<string, any> = {
-              id: edgeData.id,
-              shape: edgeData.shape || 'edge',
-              source: edgeData.source,
-              target: edgeData.target
-            };
-
-            // 可选属性
-            if (edgeData.data) edgeConfig.data = edgeData.data;
-            if (edgeData.attrs) edgeConfig.attrs = edgeData.attrs;
-            if (edgeData.vertices) edgeConfig.vertices = edgeData.vertices;
-            if (edgeData.router) edgeConfig.router = edgeData.router;
-            if (edgeData.connector) edgeConfig.connector = edgeData.connector;
-
-            graph.value!.addEdge(edgeConfig);
+            // 标准化 source 端口 ID
+            if (edgeData.source?.port) {
+              edgeData.source.port = normalizePortId(edgeData.source.port, edgeData.source.cell, graphData.nodes);
+            }
+            // 标准化 target 端口 ID
+            if (edgeData.target?.port) {
+              edgeData.target.port = normalizePortId(edgeData.target.port, edgeData.target.cell, graphData.nodes);
+            }
+            graph.value!.addEdge(edgeData);
           });
         }
 
