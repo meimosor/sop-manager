@@ -41,17 +41,53 @@ export function useGraphData(graph: Ref<Graph | null>, processId: Ref<string>) {
         // 清空画布
         graph.value.clearCells();
 
-        // 添加节点
+        // 添加节点 - 确保数据格式正确
         if (graphData.nodes?.length) {
           graphData.nodes.forEach(nodeData => {
-            graph.value!.addNode(nodeData);
+            // 构建标准化的节点配置
+            const nodeConfig: Record<string, any> = {
+              id: nodeData.id,
+              shape: nodeData.shape,
+              x: nodeData.x,
+              y: nodeData.y,
+              width: nodeData.width,
+              height: nodeData.height,
+              data: nodeData.data,
+              zIndex: nodeData.zIndex
+            };
+
+            // 仅当 attrs 存在时添加
+            if (nodeData.attrs) {
+              nodeConfig.attrs = nodeData.attrs;
+            }
+
+            // 仅当 parent 存在时添加
+            if (nodeData.parent) {
+              nodeConfig.parent = nodeData.parent;
+            }
+
+            graph.value!.addNode(nodeConfig);
           });
         }
 
-        // 添加连线
+        // 添加连线 - 确保 source/target 格式正确
         if (graphData.edges?.length) {
           graphData.edges.forEach(edgeData => {
-            graph.value!.addEdge(edgeData);
+            const edgeConfig: Record<string, any> = {
+              id: edgeData.id,
+              shape: edgeData.shape || 'edge',
+              source: edgeData.source,
+              target: edgeData.target
+            };
+
+            // 可选属性
+            if (edgeData.data) edgeConfig.data = edgeData.data;
+            if (edgeData.attrs) edgeConfig.attrs = edgeData.attrs;
+            if (edgeData.vertices) edgeConfig.vertices = edgeData.vertices;
+            if (edgeData.router) edgeConfig.router = edgeData.router;
+            if (edgeData.connector) edgeConfig.connector = edgeData.connector;
+
+            graph.value!.addEdge(edgeConfig);
           });
         }
 
