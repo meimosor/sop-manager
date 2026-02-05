@@ -41,3 +41,72 @@ INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`
 UPDATE `sys_menu` SET `status` = '1' WHERE `menu_id` IN ( '116', '130', '131', '132' );
 -- 工作流需要禁用的页面
 UPDATE `sys_menu` SET `status` = '1' WHERE `menu_id` IN ( '11616', '11618', '11638', '11700', '11701' );
+
+-- =============================================
+-- SOP管理菜单配置
+-- =============================================
+
+-- SOP管理一级目录
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3000, 'route.sop', 0, 5, 'sop', 'Layout', '', 1, 0, 'M', '0', '0', '', 'carbon:flow', 103, 1, sysdate(), null, null, 'SOP流程管理目录')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop', `component` = 'Layout', `icon` = 'carbon:flow', `order_num` = 5, `update_time` = sysdate();
+
+-- SOP门户首页
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3001, 'route.sop_portal', 3000, 1, 'portal', 'sop/portal/index', '', 1, 0, 'C', '0', '0', 'sop:portal:list', 'mdi:view-dashboard-outline', 103, 1, sysdate(), null, null, 'SOP门户首页')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop_portal', `icon` = 'mdi:view-dashboard-outline', `update_time` = sysdate();
+
+-- 流程架构管理
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3002, 'route.sop_architecture', 3000, 2, 'architecture', 'sop/architecture/index', '', 1, 0, 'C', '0', '0', 'sop:architecture:list', 'carbon:tree-view-alt', 103, 1, sysdate(), null, null, '流程架构管理')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop_architecture', `icon` = 'carbon:tree-view-alt', `update_time` = sysdate();
+
+-- 流程管理
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3003, 'route.sop_process', 3000, 3, 'process', 'sop/process/index', '', 1, 0, 'C', '0', '0', 'sop:process:list', 'carbon:flow-stream', 103, 1, sysdate(), null, null, '流程定义管理')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop_process', `icon` = 'carbon:flow-stream', `update_time` = sysdate();
+
+-- 流程设计器 (隐藏菜单)
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3004, 'route.sop_design', 3000, 4, 'design', 'sop/design/index', '', 1, 0, 'C', '1', '0', 'sop:design:edit', 'carbon:flow-modeler', 103, 1, sysdate(), null, null, '流程设计器页面')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop_design', `icon` = 'carbon:flow-modeler', `visible` = '1', `update_time` = sysdate();
+
+-- 流程文档 (隐藏菜单)
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3005, 'route.sop_document', 3000, 5, 'document', 'sop/document/index', '', 1, 0, 'C', '1', '0', 'sop:document:view', 'carbon:document', 103, 1, sysdate(), null, null, '流程文档查看页面')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop_document', `icon` = 'carbon:document', `visible` = '1', `update_time` = sysdate();
+
+-- 流程查看器 (隐藏菜单)
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3006, 'route.sop_viewer', 3000, 6, 'viewer', 'sop/viewer/index', '', 1, 0, 'C', '1', '0', 'sop:viewer:view', 'carbon:view', 103, 1, sysdate(), null, null, '流程查看器页面')
+ON DUPLICATE KEY UPDATE `menu_name` = 'route.sop_viewer', `icon` = 'carbon:view', `visible` = '1', `update_time` = sysdate();
+
+-- 流程架构按钮权限
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3021, '架构查询', 3002, 1, '', '', '', 1, 0, 'F', '0', '0', 'sop:architecture:query', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3022, '架构新增', 3002, 2, '', '', '', 1, 0, 'F', '0', '0', 'sop:architecture:add', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3023, '架构修改', 3002, 3, '', '', '', 1, 0, 'F', '0', '0', 'sop:architecture:edit', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3024, '架构删除', 3002, 4, '', '', '', 1, 0, 'F', '0', '0', 'sop:architecture:remove', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+
+-- 流程管理按钮权限
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3031, '流程查询', 3003, 1, '', '', '', 1, 0, 'F', '0', '0', 'sop:process:query', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3032, '流程新增', 3003, 2, '', '', '', 1, 0, 'F', '0', '0', 'sop:process:add', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3033, '流程修改', 3003, 3, '', '', '', 1, 0, 'F', '0', '0', 'sop:process:edit', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3034, '流程删除', 3003, 4, '', '', '', 1, 0, 'F', '0', '0', 'sop:process:remove', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3035, '流程发布', 3003, 5, '', '', '', 1, 0, 'F', '0', '0', 'sop:process:publish', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3036, '流程导出', 3003, 6, '', '', '', 1, 0, 'F', '0', '0', 'sop:process:export', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+
+-- SOP门户按钮权限
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3011, '门户查询', 3001, 1, '', '', '', 1, 0, 'F', '0', '0', 'sop:portal:query', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
+INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query_param`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_dept`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`)
+VALUES (3012, '收藏管理', 3001, 2, '', '', '', 1, 0, 'F', '0', '0', 'sop:portal:favorite', '', 103, 1, sysdate(), null, null, '') ON DUPLICATE KEY UPDATE `update_time` = sysdate();
