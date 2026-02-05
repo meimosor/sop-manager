@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>🎨 SOP 流程管理系统 - 前端</h1>
+  <h1>🎨 SOP 流程管理系统</h1>
   <p>基于 Vue 3 + TypeScript + Naive UI 的现代化 SOP 管理前端</p>
 </div>
 
@@ -18,7 +18,7 @@
 
 ## 📖 项目简介
 
-**SOP流程管理系统前端**是一套基于 **Vue 3 + TypeScript + Naive UI + AntV X6** 构建的现代化企业级标准作业程序管理平台。
+**SOP Manager**是一套基于 **Vue 3 + TypeScript + Naive UI + AntV X6** 构建的现代化企业级标准作业程序管理平台。
 
 ### 🎯 项目背景
 
