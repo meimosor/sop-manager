@@ -18,17 +18,38 @@
 
 ## 📖 项目简介
 
-SOP流程管理系统前端是一个现代化的企业级管理界面，基于 [RuoYi-Plus-Soybean](https://gitee.com/xlsea/ruoyi-plus-soybean) 框架开发，结合了 **Soybean Admin** 的优秀前端特性与 **RuoYi-Vue-Plus** 的强大后端能力，专注于标准作业程序(SOP)的可视化管理。
+**SOP流程管理系统前端**是一套基于 **Vue 3 + TypeScript + Naive UI + AntV X6** 构建的现代化企业级标准作业程序管理平台。
 
-### 🌟 核心特性
+### 🎯 项目背景
 
-- **🎨 现代化UI**：基于 Naive UI 组件库，提供美观专业的界面
-- **📊 可视化流程设计器**：基于 AntV X6 的专业泳道流程图编辑器
-- **🏗️ Monorepo架构**：使用 pnpm workspaces 管理多包结构
-- **🎭 多主题支持**：明暗模式切换、多种布局模式
-- **🌍 国际化**：内置多语言支持
+在企业数字化转型过程中，**标准作业程序（SOP）** 是确保业务流程规范化、提升运营效率的关键工具。然而，传统的SOP管理方式存在诸多痛点：
+
+- 📄 **文档分散**：流程文档散落在各处，难以统一管理和更新
+- 🔄 **版本混乱**：缺乏版本控制，员工可能使用过时的流程指导
+- 📉 **可视化不足**：纯文字描述难以清晰表达复杂的业务流程
+- ⏳ **审批低效**：流程发布审批周期长，难以快速响应业务变化
+- 📊 **追踪困难**：无法有效追踪流程执行情况和改进效果
+
+### 🎯 项目目标
+
+本系统旨在为企业提供一站式SOP全生命周期管理解决方案：
+
+1. **流程可视化**：通过专业的泳道流程图设计器，让复杂流程一目了然
+2. **版本可追溯**：完整的版本管理机制，确保流程变更有据可查
+3. **权限可控制**：精细的角色权限体系，保障流程安全合规
+4. **执行可监控**：KPI指标配置与追踪，持续优化流程效率
+
+### 🌟 核心亮点
+
+- **🎨 专业流程设计器**：基于 AntV X6 打造的泳道流程图编辑器，支持角色泳道、活动节点、决策节点等丰富元素，配合设计向导引导完成流程设计
+- **📋 5步设计向导**：流程图绘制 → 流程文件 → 流程属性 → 规范检查 → 提交审批，确保流程设计完整规范
+- **✅ 智能规范检查**：内置流程规范检测，自动识别设计中的错误和警告，一键定位问题节点
+- **🎛️ 丰富配置面板**：双击节点即可配置基本信息、样式设置、活动明细（输入输出、操作规范、KPI指标等）
+- **🏗️ Monorepo架构**：使用 pnpm workspaces 管理多包结构，代码复用度高
+- **🎭 多主题支持**：明暗模式切换、多种布局模式、自定义主题色
+- **🌍 国际化**：内置多语言支持，适应全球化企业需求
 - **🔐 权限管理**：精细的菜单和按钮级权限控制
-- **📱 响应式设计**：适配各种屏幕尺寸
+- **📱 响应式设计**：适配各种屏幕尺寸，支持移动端访问
 
 ---
 
@@ -427,19 +448,31 @@ src/service/api/sop/
 
 ## 🔗 相关链接
 
-- [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) - 后端基础框架
-- [Soybean Admin](https://github.com/soybeanjs/soybean-admin) - 前端基础框架
-- [RuoYi-Plus-Soybean](https://gitee.com/xlsea/ruoyi-plus-soybean) - 原始项目
 - [AntV X6](https://x6.antv.antgroup.com/) - 图编辑引擎
 - [Naive UI](https://www.naiveui.com/) - Vue 3 组件库
+- [Vue 3](https://vuejs.org/) - 渐进式JavaScript框架
+- [Vite](https://vite.dev/) - 下一代前端构建工具
+- [Pinia](https://pinia.vuejs.org/) - Vue 状态管理
+
+---
+
+## 🙏 致谢
+
+本项目的开发离不开以下优秀开源项目的支持：
+
+| 项目 | 说明 |
+|------|------|
+| [RuoYi-Vue-Plus](https://gitee.com/dromara/RuoYi-Vue-Plus) | 后端基础框架，提供了完善的企业级开发能力 |
+| [Soybean Admin](https://github.com/soybeanjs/soybean-admin) | 前端基础框架，提供了现代化的UI架构 |
+| [RuoYi-Plus-Soybean](https://gitee.com/xlsea/ruoyi-plus-soybean) | 前后端整合方案，为本项目提供了坚实的基础 |
+
+感谢所有开源贡献者的无私奉献！🎉
 
 ---
 
 ## 📮 联系方式
 
 - **作者**: Vondser
-- **基础框架作者**: xlsea (m@xlsea.cn)
-- **项目文档**: [https://docs.ruoyi.xlsea.cn](https://docs.ruoyi.xlsea.cn)
 
 ---
 
